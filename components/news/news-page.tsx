@@ -4,10 +4,15 @@ import { useState } from "react";
 import clsx from "clsx";
 import type { NewsScope } from "@/types";
 import { seedNews } from "@/lib/news/seed-news";
+import { seedCharacter } from "@/lib/character/seed-character";
+import { filterNewsByInterests } from "@/lib/news/filter-news";
 
 export function NewsPage() {
   const [scope, setScope] = useState<NewsScope>("local");
-  const items = seedNews.filter((item) => item.scope === scope);
+  const items = filterNewsByInterests(
+    seedNews.filter((item) => item.scope === scope),
+    seedCharacter.profile.interests,
+  );
 
   return (
     <section className="mx-auto w-full max-w-3xl p-5 sm:p-8">
