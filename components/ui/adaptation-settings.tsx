@@ -85,6 +85,14 @@ export function AdaptationSettings() {
           </p>
         </label>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setWeights(resetAdaptationWeights())}
+        className="mt-4 rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold text-ink"
+      >
+        Сбросить к исходным параметрам
+      </button>
     </section>
   );
 }

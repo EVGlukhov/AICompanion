@@ -57,7 +57,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Implement timeout handling and 4xx/5xx error fallback to demo mode.
 - [x] Adapt parameters based on explicitly recorded user actions.
 - [x] Add an adaptation-settings screen with weights and explanations of data influence.
-- [ ] Reset adaptation to seed parameters.
+- [x] Reset adaptation to seed parameters.
 
 ## 6. Persistence and Supabase
 
