@@ -7,6 +7,16 @@ export type {
 } from "./chat";
 
 export type {
+  AdaptationRow,
+  ChatMessageRow,
+  ChatRow,
+  LifeEventRow,
+  MemoryRow,
+  MoodRow,
+  ProfileRow,
+} from "./persistence";
+
+export type {
   CharacterLifeEvent,
   CharacterMemory,
   CharacterModel,

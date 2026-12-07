@@ -61,7 +61,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 ## 6. Persistence and Supabase
 
-- [ ] Define the Supabase schema for profiles, chats, memories, moods, and adaptation.
+- [x] Define the Supabase schema for profiles, chats, memories, moods, and adaptation.
 - [ ] Add a database migration and seed data.
 - [ ] Implement a repository layer with shared Supabase/local-storage interfaces.
 - [ ] Connect message persistence to the repository.
