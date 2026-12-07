@@ -84,8 +84,8 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Test switching between Supabase and the local fallback.
 - [x] Add an integration test for the main “send and receive response” flow.
 - [x] Add tests for adaptive behavior with changed data.
-- [ ] Run desktop/mobile smoke tests for the key screens.
-- [ ] Run the final build and fix type and lint errors.
+- [x] Run desktop/mobile smoke tests for the key screens.
+- [x] Run the final build and fix type and lint errors.
 - [ ] Expand the README with architecture, setup, demo mode, and limitations.
 - [ ] Add an AI usage log listing tools and decisions.
 - [ ] Add screenshots of the final interface to the README.
