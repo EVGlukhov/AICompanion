@@ -6,12 +6,14 @@ import type { NewsScope } from "@/types";
 import { seedNews } from "@/lib/news/seed-news";
 import { seedCharacter } from "@/lib/character/seed-character";
 import { filterNewsByInterests } from "@/lib/news/filter-news";
+import { adaptNewsInterests } from "@/lib/news/adapt-news";
 
 export function NewsPage() {
   const [scope, setScope] = useState<NewsScope>("local");
+  const [interests, setInterests] = useState(seedCharacter.profile.interests);
   const items = filterNewsByInterests(
     seedNews.filter((item) => item.scope === scope),
-    seedCharacter.profile.interests,
+    interests,
   );
 
   return (
@@ -65,6 +67,11 @@ export function NewsPage() {
             </p>
             <a
               href={item.originalUrl}
+              onClick={() =>
+                setInterests((current) =>
+                  adaptNewsInterests(current, item.interests),
+                )
+              }
               target="_blank"
               rel="noreferrer"
               className="mt-4 inline-flex text-xs font-bold text-sage-dark hover:underline"
