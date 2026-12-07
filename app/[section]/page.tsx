@@ -1,3 +1,4 @@
+import { ChatLayout } from "@/components/chat/chat-layout";
 import { CharacterIntroduction } from "@/components/character/character-introduction";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
@@ -63,7 +64,9 @@ export default async function SectionPage({
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
-      {section === "life" ? (
+      {section === "chat" ? (
+        <ChatLayout />
+      ) : section === "life" ? (
         <CharacterIntroduction character={seedCharacter} />
       ) : (
         <section className="flex min-h-dvh items-center justify-center p-6">
