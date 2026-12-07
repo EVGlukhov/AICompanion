@@ -65,7 +65,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Add a database migration and seed data.
 - [x] Implement a repository layer with shared Supabase/local-storage interfaces.
 - [x] Connect message persistence to the repository.
-- [ ] Connect memory, mood, and life-story persistence.
+- [x] Connect memory, mood, and life-story persistence.
 - [ ] Fall back to local storage when Supabase is unavailable.
 - [ ] Reset all user data with confirmation.
 
