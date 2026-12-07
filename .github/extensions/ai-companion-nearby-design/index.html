@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Companion: Nearby — Design</title>
+  <style>
+    :root { --ink:#171a19; --muted:#777e79; --paper:#f7f6f1; --card:#fff; --line:#e8e9e3; --sage:#99ac97; --sage-dark:#667967; --peach:#edbfa9; --cream:#f1ecdf; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif; background:#ebece6; color:var(--ink); }
+    button { font:inherit; }
+    .toolbar { position:fixed; z-index:20; left:50%; top:14px; transform:translateX(-50%); display:flex; gap:4px; padding:5px; border:1px solid rgba(23,26,25,.08); border-radius:999px; background:rgba(255,255,255,.92); box-shadow:0 8px 30px rgba(31,36,32,.10); backdrop-filter:blur(12px); }
+    .toolbar button { border:0; background:transparent; color:var(--muted); border-radius:999px; padding:8px 13px; cursor:pointer; }
+    .toolbar button.active { background:var(--ink); color:white; }
+    .stage { min-height:100vh; display:grid; place-items:center; padding:58px 24px 24px; }
+    .app { width:min(1180px, calc(100vw - 48px)); height:min(760px, calc(100vh - 82px)); min-height:620px; display:grid; grid-template-columns:268px 1fr 278px; border:1px solid rgba(23,26,25,.08); border-radius:24px; overflow:hidden; background:var(--paper); box-shadow:0 24px 70px rgba(60,66,61,.16); transition:.25s ease; }
+    .sidebar { background:#fff; border-right:1px solid var(--line); padding:18px 14px; display:flex; flex-direction:column; }
+    .brand { display:flex; align-items:center; gap:10px; height:46px; padding:0 8px 14px; border-bottom:1px solid var(--line); font-weight:750; letter-spacing:-.02em; }
+    .brand-mark { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:#fff; font-family:Georgia,serif; font-style:italic; }
+    .profile { display:flex; align-items:center; gap:10px; margin:16px 4px 14px; }
+    .avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; background:linear-gradient(145deg,#d8b49f,#9fae98); position:relative; }
+    .avatar.maya { background:radial-gradient(circle at 52% 38%,#f2c3a8 0 15%,#b98970 16% 24%,#46382f 25% 38%,transparent 39%),linear-gradient(145deg,#d7b19d,#8c9c83); }
+    .avatar.big { width:62px; height:62px; }
+    .presence { width:10px; height:10px; border-radius:50%; background:#73a976; border:2px solid white; position:absolute; right:0; bottom:2px; }
+    .profile strong { display:block; font-size:14px; }
+    .profile span { color:var(--muted); font-size:12px; }
+    .nav { display:grid; gap:4px; }
+    .nav button { height:43px; border:0; border-radius:10px; background:transparent; display:flex; align-items:center; gap:11px; padding:0 12px; color:#686d69; cursor:pointer; text-align:left; }
+    .nav button.active { background:#edf1ea; color:var(--ink); font-weight:700; }
+    .nav-icon { width:19px; height:19px; display:grid; place-items:center; font-size:16px; }
+    .sidebar-bottom { margin-top:auto; }
+    .mini-card { padding:12px; border-radius:12px; background:#f6f6f1; font-size:12px; color:var(--muted); }
+    .mini-card strong { color:var(--ink); display:block; margin-bottom:5px; }
+    .chat { min-width:0; display:flex; flex-direction:column; background:#fafaf7; }
+    .chat-head { height:76px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.72); }
+    .chat-head .person { display:flex; align-items:center; gap:11px; }
+    .chat-head strong { display:block; font-size:15px; }
+    .chat-head span { display:block; margin-top:3px; color:#799076; font-size:12px; }
+    .icon-btn { width:38px; height:38px; border:1px solid var(--line); background:white; border-radius:50%; cursor:pointer; color:#5f6661; }
+    .messages { flex:1; overflow:hidden; padding:22px 28px 12px; display:flex; flex-direction:column; justify-content:flex-end; }
+    .day { text-align:center; color:#9a9e99; font-size:11px; margin-bottom:16px; }
+    .bubble-row { display:flex; align-items:flex-end; gap:8px; margin:7px 0; }
+    .bubble-row.user { justify-content:flex-end; }
+    .bubble { max-width:72%; padding:11px 14px; border-radius:15px 15px 15px 4px; background:white; border:1px solid var(--line); font-size:13px; line-height:1.48; box-shadow:0 2px 8px rgba(60,66,61,.025); }
+    .bubble-row.user .bubble { border:0; border-radius:15px 15px 4px 15px; background:#dce4d7; }
+    .bubble-row .time { color:#aaa; font-size:9px; margin-bottom:3px; }
+    .composer { margin:10px 20px 18px; height:54px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:16px; background:white; padding:7px 8px 7px 14px; }
+    .composer input { flex:1; border:0; outline:0; font-size:13px; color:var(--ink); }
+    .send { width:40px; height:40px; border:0; border-radius:12px; background:var(--ink); color:white; cursor:pointer; }
+    .right { background:white; border-left:1px solid var(--line); padding:18px 16px; overflow:hidden; }
+    .right h3 { margin:4px 0 14px; font-size:13px; }
+    .mood-card { border:1px solid var(--line); border-radius:14px; padding:13px; }
+    .mood-top { display:flex; justify-content:space-between; align-items:center; }
+    .mood-label { display:flex; align-items:center; gap:8px; font-size:12px; }
+    .mood-dot { width:8px; height:8px; border-radius:50%; background:#8da489; box-shadow:0 0 0 4px #edf1ea; }
+    .mood-card strong { font-size:12px; }
+    .meter { height:5px; border-radius:99px; background:#eff0ec; margin:12px 0 5px; overflow:hidden; }
+    .meter div { width:68%; height:100%; background:#91a78e; }
+    .mood-card small { color:var(--muted); }
+    .memory { margin-top:14px; }
+    .memory h3 { display:flex; justify-content:space-between; }
+    .memory-item { display:flex; gap:9px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .memory-icon { width:30px; height:30px; flex:none; border-radius:9px; background:#f2eee3; display:grid; place-items:center; }
+    .memory-item strong { display:block; font-size:11px; margin-bottom:3px; }
+    .memory-item span { color:var(--muted); font-size:10px; line-height:1.35; }
+    .news-card { margin-top:14px; padding:12px; border-radius:14px; background:#f3f1e8; }
+    .news-card .tag { color:#8b8068; font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+    .news-card strong { display:block; margin:7px 0 5px; font-size:12px; line-height:1.35; }
+    .news-card span { color:var(--muted); font-size:10px; }
+
+    .app.mobile { width:390px; height:780px; min-height:780px; grid-template-columns:1fr; border-radius:28px; }
+    .app.mobile .sidebar, .app.mobile .right { display:none; }
+    .app.mobile .chat { border-radius:28px; }
+    .app.mobile .chat-head { height:72px; padding:0 14px; }
+    .app.mobile .messages { padding:18px 15px 8px; }
+    .app.mobile .bubble { max-width:82%; }
+    .app.mobile .composer { margin:8px 12px 14px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar" role="toolbar" aria-label="Preview size">
+    <button id="desktopBtn" class="active" type="button">Desktop</button>
+    <button id="mobileBtn" type="button">Mobile</button>
+  </div>
+  <main class="stage">
+    <section class="app" id="app" aria-label="AI Companion application preview">
+      <aside class="sidebar">
+        <div class="brand"><div class="brand-mark">N</div><span>Nearby</span></div>
+        <div class="profile">
+          <div class="avatar maya"><i class="presence"></i></div>
+          <div><strong>Maya</strong><span>Your companion</span></div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="active" type="button"><span class="nav-icon">◯</span>Chat</button>
+          <button type="button"><span class="nav-icon">⌁</span>Life</button>
+          <button type="button"><span class="nav-icon">▦</span>News</button>
+          <button type="button"><span class="nav-icon">⚙</span>Settings</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="mini-card"><strong>Today, 6:40 PM</strong>Maya is calm and curious</div>
+        </div>
+      </aside>
+
+      <section class="chat">
+        <header class="chat-head">
+          <div class="person">
+            <div class="avatar maya"><i class="presence"></i></div>
+            <div><strong>Maya</strong><span>Calm · curious</span></div>
+          </div>
+          <button class="icon-btn" type="button" aria-label="More options">•••</button>
+        </header>
+        <div class="messages">
+          <div class="day">Today</div>
+          <div class="bubble-row">
+            <div class="bubble">I took the long route home today. The streetlights came on just before the rain started.</div>
+          </div>
+          <div class="bubble-row user">
+            <div class="bubble">That sounds peaceful. Did you think about anything while walking?</div>
+          </div>
+          <div class="bubble-row">
+            <div class="bubble">I was thinking about your plan to learn Italian. Remember, you wanted to begin with five minutes a day?</div>
+          </div>
+          <div class="bubble-row user">
+            <div class="bubble">Exactly. Maybe I can start tonight.</div>
+          </div>
+          <div class="bubble-row">
+            <div class="bubble">A little at the end of the day could feel nice. Not a test — just a conversation with a future version of you.</div>
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <input aria-label="Message Maya" placeholder="Write to Maya…" autocomplete="off">
+          <button class="send" type="submit" aria-label="Send message">↑</button>
+        </form>
+      </section>
+
+      <aside class="right">
+        <h3>Current state</h3>
+        <div class="mood-card">
+          <div class="mood-top"><div class="mood-label"><i class="mood-dot"></i> Mood</div><strong>Calm</strong></div>
+          <div class="meter"><div></div></div>
+          <small>Stable for 2 hours</small>
+        </div>
+        <div class="memory">
+          <h3>Memories <span>12</span></h3>
+          <div class="memory-item"><div class="memory-icon">◈</div><div><strong>Learning goal</strong><span>Wants to practice Italian for 5 minutes daily</span></div></div>
+          <div class="memory-item"><div class="memory-icon">⌂</div><div><strong>Home</strong><span>Lives near the old botanical garden</span></div></div>
+          <div class="memory-item"><div class="memory-icon">♪</div><div><strong>Favorite artist</strong><span>Often listens to jazz while working</span></div></div>
+        </div>
+        <div class="news-card">
+          <div class="tag">For you · Local</div>
+          <strong>Autumn music evening at the botanical garden</strong>
+          <span>Culture desk · 22 min ago</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const app = document.getElementById('app');
+    const desktopBtn = document.getElementById('desktopBtn');
+    const mobileBtn = document.getElementById('mobileBtn');
+    async function setView(view) {
+      app.classList.toggle('mobile', view === 'mobile');
+      desktopBtn.classList.toggle('active', view === 'desktop');
+      mobileBtn.classList.toggle('active', view === 'mobile');
+      await fetch('/action', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({view}) });
+    }
+    desktopBtn.addEventListener('click', () => setView('desktop'));
+    mobileBtn.addEventListener('click', () => setView('mobile'));
+    fetch('/state').then(r => r.json()).then(state => setView(state.view));
+    document.getElementById('composer').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = event.currentTarget.querySelector('input');
+      if (!input.value.trim()) return;
+      const row = document.createElement('div');
+      row.className = 'bubble-row user';
+      row.innerHTML = '<div class="bubble"></div>';
+      row.querySelector('.bubble').textContent = input.value.trim();
+      document.querySelector('.messages').appendChild(row);
+      input.value = '';
+    });
+  </script>
+</body>
+</html>

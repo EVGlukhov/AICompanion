@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [{
+    "id": "ai-companion-nearby-design",
+    "displayName": "AI Companion: Nearby — Design",
+    "description": "Interactive visual prototype for the AI companion application.",
+    "actions": [
+      {
+        "name": "set_view",
+        "description": "Switch the prototype between desktop and mobile views.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "view": { "type": "string", "enum": ["desktop", "mobile"] }
+          },
+          "required": ["view"]
+        }
+      }
+    ]
+  }]
+}
