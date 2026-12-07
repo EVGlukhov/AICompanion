@@ -79,6 +79,24 @@ GigaChat credentials are read only on the server from `GIGACHAT_CLIENT_ID`, `GIG
 
 Supabase public configuration is limited to the URL and anonymous key. The service role key belongs only to server-side repository code.
 
+## Demo mode and limitations
+
+Demo mode works without GigaChat credentials or Supabase configuration. Chat replies use a local responder, and character/chat data persist in browser local storage.
+
+Limitations:
+
+- GigaChat requires valid OAuth credentials and network access.
+- Supabase needs schema migration, RLS policies, and public configuration.
+- Seed news contains demonstration sources and should be replaced by a real feed.
+- The current UI is a functional prototype, not a production moderation or authentication system.
+
+## Screenshots
+
+- [Desktop chat](docs/screenshots/chat-desktop.png)
+- [Mobile news](docs/screenshots/news-mobile.png)
+
+Architecture details are in [ARCHITECTURE.md](ARCHITECTURE.md). Development decisions are recorded in [AI_USAGE.md](AI_USAGE.md).
+
 ## Development status
 
 The implementation roadmap is maintained in `TODO.md`. External services currently use demo/local fallbacks until their integrations are implemented.

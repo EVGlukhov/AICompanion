@@ -86,6 +86,6 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Add tests for adaptive behavior with changed data.
 - [x] Run desktop/mobile smoke tests for the key screens.
 - [x] Run the final build and fix type and lint errors.
-- [ ] Expand the README with architecture, setup, demo mode, and limitations.
-- [ ] Add an AI usage log listing tools and decisions.
-- [ ] Add screenshots of the final interface to the README.
+- [x] Expand the README with architecture, setup, demo mode, and limitations.
+- [x] Add an AI usage log listing tools and decisions.
+- [x] Add screenshots of the final interface to the README.
