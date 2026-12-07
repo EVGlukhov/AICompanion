@@ -1,4 +1,5 @@
 import type { CharacterModel } from "@/types";
+import { LifeEventsHistory } from "./life-events-history";
 
 export function CharacterIntroduction({
   character,
@@ -44,6 +45,8 @@ export function CharacterIntroduction({
           ))}
         </div>
       </section>
+
+      <LifeEventsHistory events={character.lifeEvents} />
 
       <section className="mt-8" aria-labelledby="interests-title">
         <h2 id="interests-title" className="text-sm font-bold text-ink">
