@@ -80,7 +80,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 ## 8. Quality and Documentation
 
-- [ ] Add unit tests for mood, memory, adaptation, and the demo responder.
+- [x] Add unit tests for mood, memory, adaptation, and the demo responder.
 - [ ] Test switching between Supabase and the local fallback.
 - [ ] Add an integration test for the main “send and receive response” flow.
 - [ ] Add tests for adaptive behavior with changed data.

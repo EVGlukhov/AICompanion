@@ -14,7 +14,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down",
-    "test": "node --test"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -46,6 +46,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.10.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
