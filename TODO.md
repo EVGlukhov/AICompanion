@@ -25,7 +25,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Add navigation between the Chat, Life, News, and Settings sections.
 - [x] Implement loading, empty-screen, and interface error states.
 - [x] Add a character-status component for mood and activity.
-- [ ] Adapt the layout for narrow screens and verify the main breakpoints.
+- [x] Adapt the layout for narrow screens and verify the main breakpoints.
 
 ## 3. Character Model
 
