@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ChatMessage, CharacterModel } from "@/types";
+import type { ChatMessage, CharacterModel, CharacterState } from "@/types";
 import { createDemoReply } from "./demo-responder";
 import { YandexGPTError, sendYandexGPTMessages } from "./yandexgpt";
 import { buildCharacterSystemPrompt } from "./system-prompt";
@@ -23,6 +23,7 @@ export type AIRequest = {
   character: CharacterModel;
   history?: ChatMessage[];
   adaptationWeights?: AdaptationWeights;
+  moodState?: CharacterState;
 };
 
 export async function respondWithAI(request: AIRequest): Promise<AIResponse> {
@@ -38,6 +39,7 @@ export async function respondWithAI(request: AIRequest): Promise<AIResponse> {
         request.message,
         request.character,
         adaptationWeights,
+        request.moodState,
       ),
       provider: "demo",
       fallback: true,
@@ -64,6 +66,7 @@ export async function respondWithAI(request: AIRequest): Promise<AIResponse> {
           request.character,
           priorHistory,
           adaptationWeights,
+          request.moodState,
         ),
       },
       ...recentHistory,
@@ -76,6 +79,7 @@ export async function respondWithAI(request: AIRequest): Promise<AIResponse> {
       request.message,
       request.character,
       adaptationWeights,
+      request.moodState,
     );
     if (error instanceof YandexGPTError) {
       return {

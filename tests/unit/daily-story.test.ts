@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createDailyCharacterStory } from "@/lib/character/daily-story";
+import {
+  createDailyCharacterStory,
+  ensureDailyCharacterStory,
+} from "@/lib/character/daily-story";
+import { createLocalRepository } from "@/lib/persistence/local-repository";
 import { seedCharacter } from "@/lib/character/seed-character";
 
 describe("daily character stories", () => {
@@ -32,5 +36,27 @@ describe("daily character stories", () => {
 
     expect(nextStory?.title).toContain("Заметка 2");
     expect(nextStory?.id).not.toBe(firstStory?.id);
+  });
+
+  it("persists the story and its mood effect together", async () => {
+    const values = new Map<string, string>();
+    const repository = createLocalRepository({
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: (key) => values.delete(key),
+    });
+
+    const character = await ensureDailyCharacterStory(
+      repository,
+      seedCharacter.profile.id,
+      new Date("2026-12-08T12:00:00.000Z"),
+    );
+    const saved = await repository.loadCharacter(seedCharacter.profile.id);
+
+    expect(character.state.moodLevel).toBe(seedCharacter.state.moodLevel + 2);
+    expect(saved?.state).toEqual(character.state);
+    expect(saved?.lifeEvents).toContainEqual(
+      expect.objectContaining({ type: "story" }),
+    );
   });
 });

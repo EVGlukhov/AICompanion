@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { ChatMessage } from "@/types";
 import { respondWithAI } from "@/lib/ai/ai-layer";
 import { seedCharacter } from "@/lib/character/seed-character";
+import { isCharacterState } from "@/lib/character/mood";
 import {
   isAdaptationWeights,
   resetAdaptationWeights,
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
       message?: unknown;
       history?: unknown;
       adaptationWeights?: unknown;
+      moodState?: unknown;
     };
 
     if (typeof body.message !== "string" || !body.message.trim()) {
@@ -32,6 +34,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (body.moodState !== undefined && !isCharacterState(body.moodState)) {
+      return NextResponse.json(
+        { error: "Некорректное состояние настроения" },
+        { status: 400 },
+      );
+    }
+
     const history = Array.isArray(body.history)
       ? (body.history as ChatMessage[])
       : [];
@@ -43,6 +52,7 @@ export async function POST(request: Request) {
       adaptationWeights: isAdaptationWeights(body.adaptationWeights)
         ? body.adaptationWeights
         : resetAdaptationWeights(),
+      moodState: isCharacterState(body.moodState) ? body.moodState : undefined,
     });
 
     return NextResponse.json(response);

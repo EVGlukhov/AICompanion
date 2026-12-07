@@ -1,6 +1,9 @@
 import type { CharacterLifeEvent } from "@/types";
 import type { AppRepository } from "@/lib/persistence/repository";
 import { seedCharacter } from "@/lib/character/seed-character";
+import { addLifeEvent } from "@/lib/character/life-events";
+import { updateMoodFromStory } from "@/lib/character/mood";
+import { notifyCharacterStateUpdated } from "@/lib/character/mood-state-events";
 
 const storyBeats = [
   {
@@ -85,9 +88,12 @@ export async function ensureDailyCharacterStory(
   const story = createDailyCharacterStory(character.lifeEvents, now);
   if (!story) return character;
 
-  await repository.addLifeEvent(profileId, story);
-  return {
+  const updatedCharacter = {
     ...character,
-    lifeEvents: [...character.lifeEvents, story],
+    state: updateMoodFromStory(character.state, story),
+    lifeEvents: addLifeEvent(character.lifeEvents, story),
   };
+  await repository.saveCharacter(updatedCharacter);
+  notifyCharacterStateUpdated(updatedCharacter.state);
+  return updatedCharacter;
 }

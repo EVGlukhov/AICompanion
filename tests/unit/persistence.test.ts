@@ -6,6 +6,7 @@ import {
   seedAdaptationWeights,
 } from "@/lib/adaptation/action-adaptation";
 import { createDailyCharacterStory } from "@/lib/character/daily-story";
+import { updateMoodFromConversation } from "@/lib/character/mood";
 
 function createMemoryStorage() {
   const values = new Map<string, string>();
@@ -56,6 +57,27 @@ describe("local persistence fallback", () => {
     const character = await repository.loadCharacter(seedCharacter.profile.id);
 
     expect(character?.lifeEvents).toContainEqual(story);
+  });
+
+  it("persists conversation mood and its reason", async () => {
+    const repository = createLocalRepository(createMemoryStorage());
+    const update = updateMoodFromConversation(
+      seedCharacter.state,
+      "Мне стало грустно",
+      "message-1",
+      new Date("2026-12-08T12:00:00.000Z"),
+    );
+    if (!update) throw new Error("Expected an explicit mood update");
+
+    await repository.saveCharacter({
+      ...seedCharacter,
+      state: update.state,
+      lifeEvents: [...seedCharacter.lifeEvents, update.event],
+    });
+
+    const loaded = await repository.loadCharacter(seedCharacter.profile.id);
+    expect(loaded?.state).toEqual(update.state);
+    expect(loaded?.lifeEvents).toContainEqual(update.event);
   });
 
   it("clears character and chat data on reset", async () => {

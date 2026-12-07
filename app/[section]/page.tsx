@@ -6,10 +6,6 @@ import { CharacterIntroduction } from "@/components/character/character-introduc
 import { MemoryManager } from "@/components/character/memory-manager";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
-import {
-  calculateCharacterMood,
-  getCharacterMoodLabel,
-} from "@/lib/character/mood";
 import { seedCharacter } from "@/lib/character/seed-character";
 import { ApplicationShell } from "@/components/layout/application-shell";
 
@@ -51,25 +47,9 @@ export default async function SectionPage({
       rightRail={
         <>
           <CharacterStatus
+            profileId={seedCharacter.profile.id}
             name={seedCharacter.profile.name}
-            mood={getCharacterMoodLabel(
-              calculateCharacterMood(
-                seedCharacter.profile,
-                seedCharacter.lifeEvents,
-              ).mood,
-            )}
-            activity={
-              calculateCharacterMood(
-                seedCharacter.profile,
-                seedCharacter.lifeEvents,
-              ).activity
-            }
-            moodLevel={
-              calculateCharacterMood(
-                seedCharacter.profile,
-                seedCharacter.lifeEvents,
-              ).moodLevel
-            }
+            initialState={seedCharacter.state}
           />
           <MemoryManager initialMemories={seedCharacter.memories} />
         </>

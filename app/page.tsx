@@ -12,10 +12,6 @@ import { MemoryManager } from "@/components/character/memory-manager";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
-import {
-  calculateCharacterMood,
-  getCharacterMoodLabel,
-} from "@/lib/character/mood";
 import { seedCharacter } from "@/lib/character/seed-character";
 
 const destinations = [
@@ -40,10 +36,6 @@ const destinations = [
 ];
 
 export default function HomePage() {
-  const mood = calculateCharacterMood(
-    seedCharacter.profile,
-    seedCharacter.lifeEvents,
-  );
   const memory = seedCharacter.memories[0];
 
   return (
@@ -62,10 +54,9 @@ export default function HomePage() {
       rightRail={
         <>
           <CharacterStatus
+            profileId={seedCharacter.profile.id}
             name={seedCharacter.profile.name}
-            mood={getCharacterMoodLabel(mood.mood)}
-            activity={mood.activity}
-            moodLevel={mood.moodLevel}
+            initialState={seedCharacter.state}
           />
           <MemoryManager initialMemories={seedCharacter.memories} />
         </>

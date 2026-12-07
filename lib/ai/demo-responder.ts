@@ -1,4 +1,4 @@
-import type { CharacterModel } from "@/types";
+import type { CharacterModel, CharacterState } from "@/types";
 import { calculateCharacterMood } from "@/lib/character/mood";
 import {
   seedAdaptationWeights,
@@ -9,22 +9,31 @@ export function createDemoReply(
   message: string,
   character: CharacterModel,
   adaptationWeights: AdaptationWeights = seedAdaptationWeights,
+  moodState?: CharacterState,
 ): string {
   const normalized = message.trim().toLowerCase();
-  const state = calculateCharacterMood(character.profile, character.lifeEvents);
+  const state =
+    moodState ??
+    calculateCharacterMood(character.profile, character.lifeEvents);
   const memory = character.memories
     .slice()
     .sort((left, right) => right.importance - left.importance)[0];
   const relevantMemory =
     adaptationWeights.memoryInfluence > 0 ? memory : undefined;
   const isWarm = adaptationWeights.responseWarmth >= 60;
+  const moodTone =
+    state.moodLevel < 48
+      ? "Я сегодня чуть более уставшая, поэтому давай без спешки."
+      : state.moodLevel >= 82
+        ? "Я сегодня в бодром настроении."
+        : "Я настроена на спокойный разговор.";
 
   if (!normalized) return "Расскажите немного подробнее — я вас слушаю.";
 
   if (/привет|здравствуй|добрый день|доброе утро/.test(normalized)) {
     return isWarm
-      ? `Привет! Я ${character.profile.name}, рада тебя слышать. Как проходит день?`
-      : `Привет. Я ${character.profile.name}. Как проходит день?`;
+      ? `Привет! Я ${character.profile.name}. ${moodTone} Как проходит день?`
+      : `Привет. Я ${character.profile.name}. ${moodTone}`;
   }
 
   if (/как (ты|дела)|настроени/.test(normalized)) {
@@ -44,11 +53,7 @@ export function createDemoReply(
       relevantMemory?.kind === "goal"
         ? `Я помню цель: ${relevantMemory.content}`
         : "";
-    const toneHint =
-      state.moodLevel >= 68
-        ? "Мне удобно поддержать спокойный темп."
-        : "Предлагаю пока действовать мягко и без спешки.";
-    return `Можно начать с пяти тихих минут сегодня. Не с идеального результата, а с одного маленького шага. ${memoryHint} ${toneHint}`.trim();
+    return `Можно начать с пяти тихих минут сегодня. Не с идеального результата, а с одного маленького шага. ${memoryHint} ${moodTone}`.trim();
   }
 
   if (/пока|до свидания|до встречи/.test(normalized)) {
@@ -63,6 +68,6 @@ export function createDemoReply(
     ? ` Если это уместно, могу учесть сохранённое: ${relevantMemory.title}.`
     : "";
   return isWarm
-    ? `Я не хочу делать выводы за тебя. Расскажешь, что сейчас для тебя важнее всего? Я постараюсь внимательно разобраться вместе с тобой.${memoryHint}`
-    : `Я пока не знаю контекста. Расскажи подробнее, что для тебя важно.${memoryHint}`;
+    ? `${moodTone} Я не хочу делать выводы за тебя. Расскажешь, что сейчас для тебя важнее всего? Я постараюсь внимательно разобраться вместе с тобой.${memoryHint}`
+    : `${moodTone} Я пока не знаю контекста. Расскажи подробнее, что для тебя важно.${memoryHint}`;
 }

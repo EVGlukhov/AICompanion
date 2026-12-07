@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import clsx from "clsx";
-import type { ChatMessage, ChatSession } from "@/types";
+import type { ChatMessage, ChatSession, CharacterState } from "@/types";
 import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
 import { createMessageId } from "@/lib/chat/message-id";
 import { ensureDailyCharacterStory } from "@/lib/character/daily-story";
+import { addLifeEvent } from "@/lib/character/life-events";
+import { updateMoodFromConversation } from "@/lib/character/mood";
+import { notifyCharacterStateUpdated } from "@/lib/character/mood-state-events";
+import { seedCharacter } from "@/lib/character/seed-character";
 import {
   seedAdaptationWeights,
   type AdaptationWeights,
@@ -28,10 +32,13 @@ export function ChatLayout() {
   const [isTyping, setIsTyping] = useState(false);
   const [persistenceError, setPersistenceError] = useState(false);
   const [adaptationError, setAdaptationError] = useState(false);
+  const [moodError, setMoodError] = useState(false);
   const [dailyStoryError, setDailyStoryError] = useState(false);
   const messagesRef = useRef(messages);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const repository = useRef(createConfiguredRepository());
+  const moodQueue = useRef(Promise.resolve());
+  const dailyStoryReady = useRef(Promise.resolve());
 
   function updateMessages(
     updater: (current: ChatMessage[]) => ChatMessage[],
@@ -44,12 +51,17 @@ export function ChatLayout() {
 
   useEffect(() => {
     let active = true;
-    void ensureDailyCharacterStory(repository.current, "ira").catch(
-      (error: unknown) => {
+    dailyStoryReady.current = ensureDailyCharacterStory(
+      repository.current,
+      "ira",
+    )
+      .then(() => {
+        if (active) setDailyStoryError(false);
+      })
+      .catch((error: unknown) => {
         console.error("Unable to persist the daily character story", error);
         if (active) setDailyStoryError(true);
-      },
-    );
+      });
     void repository.current
       .loadChat("main")
       .then((session) => {
@@ -87,9 +99,65 @@ export function ChatLayout() {
     }
   }
 
+  function recordConversationMood(
+    message: string,
+    messageId: string,
+  ): Promise<CharacterState> {
+    const operation = moodQueue.current.then(async () => {
+      await dailyStoryReady.current;
+      let character;
+      try {
+        character =
+          (await repository.current.loadCharacter("ira")) ??
+          structuredClone(seedCharacter);
+      } catch (error) {
+        console.error("Unable to load the character mood", error);
+        setMoodError(true);
+        return seedCharacter.state;
+      }
+
+      const eventId = `conversation-mood-${messageId}`;
+      if (character.lifeEvents.some((event) => event.id === eventId)) {
+        return character.state;
+      }
+
+      const update = updateMoodFromConversation(
+        character.state,
+        message,
+        messageId,
+      );
+      if (!update) {
+        setMoodError(false);
+        return character.state;
+      }
+
+      const updatedCharacter = {
+        ...character,
+        state: update.state,
+        lifeEvents: addLifeEvent(character.lifeEvents, update.event),
+      };
+      try {
+        await repository.current.saveCharacter(updatedCharacter);
+        setMoodError(false);
+        notifyCharacterStateUpdated(update.state);
+      } catch (error) {
+        console.error("Unable to save the updated character mood", error);
+        setMoodError(true);
+      }
+      return update.state;
+    });
+
+    moodQueue.current = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
+  }
+
   async function fetchReply(
     message: string,
     history: ChatMessage[],
+    moodState?: CharacterState,
   ): Promise<{ content: string }> {
     let adaptationWeights: AdaptationWeights;
     try {
@@ -101,10 +169,28 @@ export function ChatLayout() {
       adaptationWeights = seedAdaptationWeights;
     }
 
+    let responseMoodState = moodState;
+    if (!responseMoodState) {
+      try {
+        const character = await repository.current.loadCharacter("ira");
+        responseMoodState = character?.state ?? seedCharacter.state;
+        setMoodError(false);
+      } catch (error) {
+        console.error("Unable to load character mood for chat", error);
+        setMoodError(true);
+        responseMoodState = seedCharacter.state;
+      }
+    }
+
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history, adaptationWeights }),
+      body: JSON.stringify({
+        message,
+        history,
+        adaptationWeights,
+        moodState: responseMoodState,
+      }),
     });
     if (!response.ok) throw new Error("Chat API request failed");
     return (await response.json()) as { content: string };
@@ -142,7 +228,8 @@ export function ChatLayout() {
     setDraft("");
     setIsTyping(true);
 
-    void fetchReply(content, optimisticMessages)
+    void recordConversationMood(content, message.id)
+      .then((moodState) => fetchReply(content, optimisticMessages, moodState))
       .then((replyPayload) => {
         const sentMessages = messagesRef.current.map((item) =>
           item.id === message.id ? { ...item, status: "sent" as const } : item,
@@ -254,6 +341,15 @@ export function ChatLayout() {
         >
           Не удалось загрузить настройки адаптации. Для ответа использованы
           стандартные параметры.
+        </p>
+      ) : null}
+      {moodError ? (
+        <p
+          role="alert"
+          className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs leading-5 text-amber-900 sm:px-5"
+        >
+          Не удалось загрузить или сохранить настроение Иры. Ответ будет дан с
+          последним доступным состоянием.
         </p>
       ) : null}
       {dailyStoryError ? (

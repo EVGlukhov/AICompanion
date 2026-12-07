@@ -1,4 +1,4 @@
-import type { CharacterModel, ChatMessage } from "@/types";
+import type { CharacterModel, CharacterState, ChatMessage } from "@/types";
 import { calculateCharacterMood } from "@/lib/character/mood";
 import {
   seedAdaptationWeights,
@@ -9,6 +9,7 @@ export function buildCharacterSystemPrompt(
   character: CharacterModel,
   history: ChatMessage[] = [],
   adaptationWeights: AdaptationWeights = seedAdaptationWeights,
+  moodState?: CharacterState,
 ): string {
   const traits = character.profile.traits
     .map((trait) => `${trait.label} (${trait.intensity}%)`)
@@ -20,7 +21,9 @@ export function buildCharacterSystemPrompt(
     .slice(0, memoryLimit)
     .map((memory) => `- ${memory.title}: ${memory.content}`)
     .join("\n");
-  const state = calculateCharacterMood(character.profile, character.lifeEvents);
+  const state =
+    moodState ??
+    calculateCharacterMood(character.profile, character.lifeEvents);
   const recentTopics = history
     .slice(-6)
     .map(
@@ -33,7 +36,7 @@ export function buildCharacterSystemPrompt(
     `Ты — ${character.profile.name}, живой собеседник на русском языке.`,
     character.profile.biography,
     `Черты: ${traits}.`,
-    `Настроение: ${state.mood}; уровень ${state.moodLevel}/100.`,
+    `Настроение: ${state.mood}; уровень ${state.moodLevel}/100. Позволь настроению слегка влиять на темп и теплоту ответа, не меняя устойчивый характер и не выдавая предположения за факты.`,
     `Стиль ответов: ${character.settings.responseTone}.`,
     `Теплота ответов: ${adaptationWeights.responseWarmth}/100. Низкое значение — более сдержанный и краткий тон; высокое — более мягкий и поддерживающий, без ложных обещаний.`,
     `Влияние памяти: ${adaptationWeights.memoryInfluence}/100. Используй больше сохранённых фактов при высоком значении и только если они уместны; низкое значение означает обращаться к ним реже.`,

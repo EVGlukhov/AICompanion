@@ -143,15 +143,6 @@ export function createSupabaseRepository(): AppRepository {
       });
       if (profileError) throw profileError;
 
-      const { error: moodError } = await client.from("moods").insert({
-        profile_id: profileId,
-        mood: character.state.mood,
-        mood_level: character.state.moodLevel,
-        activity: character.state.activity,
-        updated_at: character.state.updatedAt,
-      });
-      if (moodError) throw moodError;
-
       const memories = character.memories.map((memory) => ({
         id: storedId(profileId, memory.id),
         profile_id: profileId,
@@ -179,6 +170,15 @@ export function createSupabaseRepository(): AppRepository {
         const { error } = await client.from("life_events").upsert(lifeEvents);
         if (error) throw error;
       }
+
+      const { error: moodError } = await client.from("moods").insert({
+        profile_id: profileId,
+        mood: character.state.mood,
+        mood_level: character.state.moodLevel,
+        activity: character.state.activity,
+        updated_at: character.state.updatedAt,
+      });
+      if (moodError) throw moodError;
 
       return character;
     },

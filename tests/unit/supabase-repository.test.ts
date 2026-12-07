@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChatSession } from "@/types";
 import { seedCharacter } from "@/lib/character/seed-character";
 import { seedAdaptationWeights } from "@/lib/adaptation/action-adaptation";
+import { updateMoodFromConversation } from "@/lib/character/mood";
 
 const supabaseMocks = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -70,6 +71,18 @@ describe("Supabase repository", () => {
     const repository = createSupabaseRepository();
     await repository.saveChat(session);
     await repository.saveCharacter(seedCharacter);
+    const moodUpdate = updateMoodFromConversation(
+      seedCharacter.state,
+      "Мне грустно",
+      "message-1",
+      new Date("2026-12-08T12:00:00.000Z"),
+    );
+    if (!moodUpdate) throw new Error("Expected an explicit mood update");
+    await repository.saveCharacter({
+      ...seedCharacter,
+      state: moodUpdate.state,
+      lifeEvents: [...seedCharacter.lifeEvents, moodUpdate.event],
+    });
     await repository.saveAdaptationWeights("ira", {
       ...seedAdaptationWeights,
       memoryInfluence: 20,
@@ -136,6 +149,23 @@ describe("Supabase repository", () => {
             id: `${profileId}:daily-story-2026-12-08`,
             profile_id: profileId,
             type: "story",
+          }),
+        },
+        {
+          table: "life_events",
+          values: expect.arrayContaining([
+            expect.objectContaining({
+              id: `${profileId}:conversation-mood-message-1`,
+              profile_id: profileId,
+              type: "mood",
+            }),
+          ]),
+        },
+        {
+          table: "moods",
+          values: expect.objectContaining({
+            profile_id: profileId,
+            mood_level: moodUpdate.state.moodLevel,
           }),
         },
       ]),

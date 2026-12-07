@@ -91,6 +91,10 @@ Each browser gets its own anonymous user and can only access rows belonging to t
 
 Demo mode works without YandexGPT credentials or Supabase configuration. Chat replies use a local responder, and character/chat data persist in browser local storage.
 
+## Character mood
+
+Ira's mood changes slightly for a limited set of explicit first-person phrases about the user's wellbeing, and after a new fictional daily story. Ambiguous messages and statements about someone else do not change it. The status card and life history show the cause; the saved mood is also passed to chat responses to gently affect their tone and pace. Mood changes are bounded and do not alter Ira's stable personality.
+
 Limitations:
 
 - YandexGPT requires a valid API key, folder ID, network access, billing, and service-account model access.

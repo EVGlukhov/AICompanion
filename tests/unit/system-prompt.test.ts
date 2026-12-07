@@ -28,4 +28,23 @@ describe("character system prompt", () => {
     expect(memoryPrompt).toContain("Практика итальянского");
     expect(memoryPrompt).toContain("не меняют устойчивые черты персонажа");
   });
+
+  it("uses the current persisted mood when provided", () => {
+    const prompt = buildCharacterSystemPrompt(
+      seedCharacter,
+      [],
+      seedAdaptationWeights,
+      {
+        mood: "tired",
+        moodLevel: 30,
+        activity: "Слушает внимательно и выбирает спокойный темп",
+        updatedAt: "2026-12-08T12:00:00.000Z",
+      },
+    );
+
+    expect(prompt).toContain("Настроение: tired; уровень 30/100.");
+    expect(prompt).toContain(
+      "Позволь настроению слегка влиять на темп и теплоту ответа",
+    );
+  });
 });

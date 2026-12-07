@@ -17,6 +17,22 @@ describe("demo responder", () => {
     expect(reply).toContain("Ира");
   });
 
+  it("lets the saved mood influence the fallback reply", () => {
+    const reply = createDemoReply(
+      "Привет",
+      seedCharacter,
+      seedAdaptationWeights,
+      {
+        mood: "tired",
+        moodLevel: 30,
+        activity: "Слушает внимательно и выбирает спокойный темп",
+        updatedAt: "2026-12-08T12:00:00.000Z",
+      },
+    );
+
+    expect(reply).toContain("чуть более уставшая");
+  });
+
   it("uses response warmth and memory influence in fallback replies", () => {
     const warmReply = createDemoReply(
       "Хочу практиковать итальянский",
