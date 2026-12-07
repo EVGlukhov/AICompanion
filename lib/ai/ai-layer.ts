@@ -3,6 +3,7 @@ import "server-only";
 import type { ChatMessage, CharacterModel } from "@/types";
 import { createDemoReply } from "./demo-responder";
 import { GigaChatError, sendGigaChatMessages } from "./gigachat";
+import { buildCharacterSystemPrompt } from "./system-prompt";
 
 export type AIProvider = "demo" | "gigachat";
 
@@ -41,7 +42,7 @@ export async function respondWithAI(request: AIRequest): Promise<AIResponse> {
     const content = await sendGigaChatMessages([
       {
         role: "system",
-        content: `You are ${request.character.profile.name}, a warm Russian-language companion. Use the user's saved memories and remain concise.`,
+        content: buildCharacterSystemPrompt(request.character, request.history),
       },
       ...recentHistory,
       { role: "user", content: request.message },
