@@ -1,4 +1,5 @@
 import { AdaptationSettings } from "@/components/ui/adaptation-settings";
+import { NewsPage } from "@/components/news/news-page";
 import { ChatLayout } from "@/components/chat/chat-layout";
 import { CharacterIntroduction } from "@/components/character/character-introduction";
 import { MemoryManager } from "@/components/character/memory-manager";
@@ -73,6 +74,8 @@ export default async function SectionPage({
         <ChatLayout />
       ) : section === "life" ? (
         <CharacterIntroduction character={seedCharacter} />
+      ) : section === "news" ? (
+        <NewsPage />
       ) : section === "settings" ? (
         <AdaptationSettings />
       ) : (

@@ -73,7 +73,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 - [x] Define the news-item and source models.
 - [x] Add a local seed collection of news with dates and links.
-- [ ] Build a news page for local and country-level content.
+- [x] Build a news page for local and country-level content.
 - [ ] Filter news according to the character's interests.
 - [ ] Adapt interests based on user actions.
 - [ ] Link to the original news sources.
