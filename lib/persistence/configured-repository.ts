@@ -5,62 +5,43 @@ import { createSupabaseRepository } from "./supabase-repository";
 export function createConfiguredRepository(): AppRepository {
   const local = createBrowserLocalRepository();
 
-  const supabaseUrl =
-    typeof window === "undefined" ? "" : process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey =
-    typeof window === "undefined"
-      ? ""
-      : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (typeof window === "undefined") return local;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const persistenceProvider =
     process.env.NEXT_PUBLIC_PERSISTENCE_PROVIDER?.trim();
 
-  if (persistenceProvider !== "supabase" || !supabaseUrl || !supabaseKey) {
-    return local;
+  if (persistenceProvider !== "supabase") return local;
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error("Supabase persistence is missing its public configuration");
   }
 
-  let supabase: AppRepository;
-  try {
-    supabase = createSupabaseRepository();
-  } catch {
-    return local;
-  }
+  const supabase = createSupabaseRepository();
 
   return {
-    loadCharacter: async (profileId) => {
-      try {
-        return await supabase.loadCharacter(profileId);
-      } catch {
-        return local.loadCharacter(profileId);
-      }
+    async loadCharacter(profileId) {
+      const character = await supabase.loadCharacter(profileId);
+      if (character) return character;
+
+      const localCharacter = await local.loadCharacter(profileId);
+      return localCharacter ? supabase.saveCharacter(localCharacter) : null;
     },
-    saveCharacter: async (character) => {
-      try {
-        return await supabase.saveCharacter(character);
-      } catch {
-        return local.saveCharacter(character);
-      }
-    },
+    saveCharacter: (character) => supabase.saveCharacter(character),
+    loadAdaptationWeights: (profileId) =>
+      supabase.loadAdaptationWeights(profileId),
+    saveAdaptationWeights: (profileId, weights) =>
+      supabase.saveAdaptationWeights(profileId, weights),
     async loadChat(sessionId) {
-      try {
-        return await supabase.loadChat(sessionId);
-      } catch {
-        return local.loadChat(sessionId);
-      }
+      const session = await supabase.loadChat(sessionId);
+      if (session) return session;
+
+      const localSession = await local.loadChat(sessionId);
+      return localSession ? supabase.saveChat(localSession) : null;
     },
-    async saveChat(session) {
-      try {
-        return await supabase.saveChat(session);
-      } catch {
-        return local.saveChat(session);
-      }
-    },
+    saveChat: (session) => supabase.saveChat(session),
     async resetAll(profileId) {
-      try {
-        await supabase.resetAll(profileId);
-      } catch {
-        await local.resetAll(profileId);
-        return;
-      }
+      await supabase.resetAll(profileId);
       await local.resetAll(profileId);
     },
   };

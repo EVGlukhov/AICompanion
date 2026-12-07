@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyExplicitAdaptationAction,
+  isAdaptationWeights,
   resetAdaptationWeights,
   seedAdaptationWeights,
 } from "@/lib/adaptation/action-adaptation";
@@ -25,5 +26,15 @@ describe("explicit adaptation", () => {
 
   it("resets all weights to seed values", () => {
     expect(resetAdaptationWeights()).toEqual(seedAdaptationWeights);
+  });
+
+  it("accepts only whole-number weights within the slider range", () => {
+    expect(isAdaptationWeights(seedAdaptationWeights)).toBe(true);
+    expect(
+      isAdaptationWeights({ ...seedAdaptationWeights, memoryInfluence: 101 }),
+    ).toBe(false);
+    expect(
+      isAdaptationWeights({ ...seedAdaptationWeights, newsInterest: 12.5 }),
+    ).toBe(false);
   });
 });

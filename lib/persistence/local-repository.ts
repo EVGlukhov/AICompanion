@@ -2,6 +2,10 @@ import type { CharacterModel, ChatSession } from "@/types";
 import type { AppRepository } from "./repository";
 import type { LocalChatStorage } from "./local-chat";
 import { createLocalChatRepository } from "./local-chat";
+import {
+  isAdaptationWeights,
+  resetAdaptationWeights,
+} from "@/lib/adaptation/action-adaptation";
 
 export type LocalPersistenceStorage = LocalChatStorage & {
   getItem: Storage["getItem"];
@@ -11,6 +15,10 @@ export type LocalPersistenceStorage = LocalChatStorage & {
 
 function characterKey(profileId: string) {
   return `ai-companion:character:${profileId}`;
+}
+
+function adaptationKey(profileId: string) {
+  return `ai-companion:adaptation:${profileId}`;
 }
 
 export function createLocalRepository(
@@ -38,10 +46,27 @@ export function createLocalRepository(
       }
       return character;
     },
+    async loadAdaptationWeights(profileId) {
+      const raw = storage?.getItem(adaptationKey(profileId));
+      if (!raw) return resetAdaptationWeights();
+
+      try {
+        const weights: unknown = JSON.parse(raw);
+        return isAdaptationWeights(weights)
+          ? weights
+          : resetAdaptationWeights();
+      } catch {
+        return resetAdaptationWeights();
+      }
+    },
+    async saveAdaptationWeights(profileId, weights) {
+      storage?.setItem(adaptationKey(profileId), JSON.stringify(weights));
+    },
     loadChat: (sessionId) => chatRepository.load(sessionId),
     saveChat: (session: ChatSession) => chatRepository.save(session),
     async resetAll(profileId) {
       storage?.removeItem(characterKey(profileId));
+      storage?.removeItem(adaptationKey(profileId));
       await chatRepository.clear("main");
     },
   };

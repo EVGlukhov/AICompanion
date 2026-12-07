@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenText, MessageCircle, Newspaper, Settings } from "lucide-react";
+import {
+  BookOpenText,
+  House,
+  MessageCircle,
+  Newspaper,
+  Settings,
+} from "lucide-react";
 import clsx from "clsx";
 
 const navigation = [
@@ -10,6 +16,11 @@ const navigation = [
   { label: "Жизнь", href: "/life", icon: BookOpenText },
   { label: "Новости", href: "/news", icon: Newspaper },
   { label: "Настройки", href: "/settings", icon: Settings },
+];
+
+const mobileNavigation = [
+  { label: "Главная", href: "/", icon: House },
+  ...navigation,
 ];
 
 export function AppNavigation({
@@ -21,8 +32,8 @@ export function AppNavigation({
 
   if (variant === "mobile") {
     return (
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-4 border-t border-line bg-white lg:hidden">
-        {navigation.map((item) => {
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-5 border-t border-line bg-white lg:hidden">
+        {mobileNavigation.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

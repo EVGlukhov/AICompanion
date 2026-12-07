@@ -77,7 +77,15 @@ The generated `out` directory is published to GitHub Pages. Deployment runs auto
 
 YandexGPT credentials are read only on the server from `YANDEX_API_KEY` and `YANDEX_FOLDER_ID`. These values must never be added to `NEXT_PUBLIC_*` variables or imported into client components.
 
-Supabase public configuration is limited to the URL and anonymous key. The service role key belongs only to server-side repository code.
+Supabase public configuration is limited to the URL and anonymous key. This app uses anonymous Supabase Auth; never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
+
+To enable Supabase persistence:
+
+1. Set `NEXT_PUBLIC_PERSISTENCE_PROVIDER="supabase"` and provide the Supabase URL and anonymous key in `.env.local`.
+2. Enable anonymous sign-ins in the Supabase project's Auth settings.
+3. Apply `supabase/migrations/202612070001_initial_schema.sql`, `supabase/migrations/202612080001_anonymous_chat_persistence.sql`, and `supabase/migrations/202612080002_authenticated_table_grants.sql` in the Supabase SQL Editor.
+
+Each browser gets its own anonymous user and can only access rows belonging to that user. Anonymous users cannot recover their data or sync it across devices.
 
 ## Demo mode and limitations
 
@@ -87,9 +95,9 @@ Limitations:
 
 - YandexGPT requires a valid API key, folder ID, network access, billing, and service-account model access.
 - YandexGPT `/api/chat` requires a server runtime; GitHub Pages serves static assets only.
-- Supabase needs schema migration, RLS policies, and public configuration.
+- Supabase persistence requires anonymous sign-ins to be enabled and both SQL migrations to be applied.
 - Seed news contains demonstration sources and should be replaced by a real feed.
-- The current UI is a functional prototype, not a production moderation or authentication system.
+- The current UI is a functional prototype, not a production moderation or account-management system.
 
 ## Screenshots
 

@@ -17,6 +17,30 @@ export const seedAdaptationWeights: AdaptationWeights = {
   newsInterest: 50,
 };
 
+export function isAdaptationWeights(
+  value: unknown,
+): value is AdaptationWeights {
+  if (typeof value !== "object" || value === null) return false;
+
+  return (
+    "responseWarmth" in value &&
+    typeof value.responseWarmth === "number" &&
+    Number.isInteger(value.responseWarmth) &&
+    value.responseWarmth >= 0 &&
+    value.responseWarmth <= 100 &&
+    "memoryInfluence" in value &&
+    typeof value.memoryInfluence === "number" &&
+    Number.isInteger(value.memoryInfluence) &&
+    value.memoryInfluence >= 0 &&
+    value.memoryInfluence <= 100 &&
+    "newsInterest" in value &&
+    typeof value.newsInterest === "number" &&
+    Number.isInteger(value.newsInterest) &&
+    value.newsInterest >= 0 &&
+    value.newsInterest <= 100
+  );
+}
+
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
 export function applyExplicitAdaptationAction(

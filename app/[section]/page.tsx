@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AdaptationSettings } from "@/components/ui/adaptation-settings";
 import { NewsPage } from "@/components/news/news-page";
 import { ChatLayout } from "@/components/chat/chat-layout";
@@ -38,7 +39,12 @@ export default async function SectionPage({
     <ApplicationShell
       sidebar={
         <div className="flex h-full flex-col p-4">
-          <div className="pb-4 font-semibold">Живой собеседник</div>
+          <Link
+            href="/"
+            className="pb-4 font-semibold text-ink transition hover:text-sage-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-dark"
+          >
+            Живой собеседник
+          </Link>
           <AppNavigation />
         </div>
       }

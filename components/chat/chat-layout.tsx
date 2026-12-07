@@ -5,29 +5,18 @@ import type { FormEvent } from "react";
 import clsx from "clsx";
 import type { ChatMessage, ChatSession } from "@/types";
 import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
+import { createMessageId } from "@/lib/chat/message-id";
+import {
+  seedAdaptationWeights,
+  type AdaptationWeights,
+} from "@/lib/adaptation/action-adaptation";
 
 const seedMessages: ChatMessage[] = [
   {
     id: "seed-1",
     role: "assistant",
-    content:
-      "Сегодня весь день шел дождь. Ты успел заметить что-нибудь хорошее?",
+    content: "Привет, как дела ?",
     createdAt: "2026-12-07T18:35:00.000Z",
-    status: "sent",
-  },
-  {
-    id: "seed-2",
-    role: "user",
-    content: "Только то, что вечером стало тихо.",
-    createdAt: "2026-12-07T18:36:00.000Z",
-    status: "sent",
-  },
-  {
-    id: "seed-3",
-    role: "assistant",
-    content:
-      "Тишина тоже может быть полноценным ответом. Хочешь поговорить о сегодняшнем дне?",
-    createdAt: "2026-12-07T18:37:00.000Z",
     status: "sent",
   },
 ];
@@ -36,13 +25,38 @@ export function ChatLayout() {
   const [messages, setMessages] = useState<ChatMessage[]>(seedMessages);
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [persistenceError, setPersistenceError] = useState(false);
+  const [adaptationError, setAdaptationError] = useState(false);
+  const messagesRef = useRef(messages);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const repository = useRef(createConfiguredRepository());
 
+  function updateMessages(
+    updater: (current: ChatMessage[]) => ChatMessage[],
+  ): ChatMessage[] {
+    const nextMessages = updater(messagesRef.current);
+    messagesRef.current = nextMessages;
+    setMessages(nextMessages);
+    return nextMessages;
+  }
+
   useEffect(() => {
-    void repository.current.loadChat("main").then((session) => {
-      if (session) setMessages(session.messages);
-    });
+    let active = true;
+    void repository.current
+      .loadChat("main")
+      .then((session) => {
+        if (active && session) {
+          messagesRef.current = session.messages;
+          setMessages(session.messages);
+        }
+      })
+      .catch(() => {
+        if (active) setPersistenceError(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -60,8 +74,32 @@ export function ChatLayout() {
       await repository.current.saveChat(session);
       return true;
     } catch {
+      setPersistenceError(true);
       return false;
     }
+  }
+
+  async function fetchReply(
+    message: string,
+    history: ChatMessage[],
+  ): Promise<{ content: string }> {
+    let adaptationWeights: AdaptationWeights;
+    try {
+      adaptationWeights = await repository.current.loadAdaptationWeights("ira");
+      setAdaptationError(false);
+    } catch (error) {
+      console.error("Unable to load adaptation settings for chat", error);
+      setAdaptationError(true);
+      adaptationWeights = seedAdaptationWeights;
+    }
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history, adaptationWeights }),
+    });
+    if (!response.ok) throw new Error("Chat API request failed");
+    return (await response.json()) as { content: string };
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -70,18 +108,20 @@ export function ChatLayout() {
     if (!content) return;
 
     const message: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: createMessageId(),
       role: "user",
       content,
       createdAt: new Date().toISOString(),
       status: "sending",
     };
 
-    const optimisticMessages = [...messages, message];
-    setMessages(optimisticMessages);
+    const optimisticMessages = updateMessages((current) => [
+      ...current,
+      message,
+    ]);
     void persist(optimisticMessages).then((saved) => {
       if (!saved) {
-        setMessages((current) =>
+        updateMessages((current) =>
           current.map((item) =>
             item.id === message.id
               ? { ...item, status: "error" as const }
@@ -94,39 +134,24 @@ export function ChatLayout() {
     setDraft("");
     setIsTyping(true);
 
-    void fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: content,
-        history: optimisticMessages,
-      }),
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Chat API request failed");
-        return (await response.json()) as { content: string };
-      })
+    void fetchReply(content, optimisticMessages)
       .then((replyPayload) => {
-        setMessages((current) => {
-          const sentMessages = current.map((item) =>
-            item.id === message.id
-              ? { ...item, status: "sent" as const }
-              : item,
-          );
-          const reply: ChatMessage = {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            content: replyPayload.content,
-            createdAt: new Date().toISOString(),
-            status: "sent",
-          };
-          const nextMessages = [...sentMessages, reply];
-          void persist(nextMessages);
-          return nextMessages;
-        });
+        const sentMessages = messagesRef.current.map((item) =>
+          item.id === message.id ? { ...item, status: "sent" as const } : item,
+        );
+        const reply: ChatMessage = {
+          id: createMessageId(),
+          role: "assistant",
+          content: replyPayload.content,
+          createdAt: new Date().toISOString(),
+          status: "sent",
+        };
+        const nextMessages = [...sentMessages, reply];
+        updateMessages(() => nextMessages);
+        void persist(nextMessages);
       })
       .catch(() => {
-        setMessages((current) =>
+        updateMessages((current) =>
           current.map((item) =>
             item.id === message.id
               ? { ...item, status: "error" as const }
@@ -138,15 +163,16 @@ export function ChatLayout() {
   }
 
   function retryMessage(message: ChatMessage) {
-    const optimisticMessages = messages.map((item) =>
-      item.id === message.id ? { ...item, status: "sending" as const } : item,
+    const optimisticMessages = updateMessages((current) =>
+      current.map((item) =>
+        item.id === message.id ? { ...item, status: "sending" as const } : item,
+      ),
     );
-    setMessages(optimisticMessages);
     setIsTyping(true);
 
     void persist(optimisticMessages).then((saved) => {
       if (!saved) {
-        setMessages((current) =>
+        updateMessages((current) =>
           current.map((item) =>
             item.id === message.id
               ? { ...item, status: "error" as const }
@@ -157,39 +183,26 @@ export function ChatLayout() {
         return;
       }
 
-      void fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: message.content,
-          history: optimisticMessages,
-        }),
-      })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("Chat API request failed");
-          return (await response.json()) as { content: string };
-        })
+      void fetchReply(message.content, optimisticMessages)
         .then((replyPayload) => {
-          setMessages((current) => {
-            const sentMessages = current.map((item) =>
-              item.id === message.id
-                ? { ...item, status: "sent" as const }
-                : item,
-            );
-            const reply: ChatMessage = {
-              id: crypto.randomUUID(),
-              role: "assistant",
-              content: replyPayload.content,
-              createdAt: new Date().toISOString(),
-              status: "sent",
-            };
-            const nextMessages = [...sentMessages, reply];
-            void persist(nextMessages);
-            return nextMessages;
-          });
+          const sentMessages = messagesRef.current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "sent" as const }
+              : item,
+          );
+          const reply: ChatMessage = {
+            id: createMessageId(),
+            role: "assistant",
+            content: replyPayload.content,
+            createdAt: new Date().toISOString(),
+            status: "sent",
+          };
+          const nextMessages = [...sentMessages, reply];
+          updateMessages(() => nextMessages);
+          void persist(nextMessages);
         })
         .catch(() => {
-          setMessages((current) =>
+          updateMessages((current) =>
             current.map((item) =>
               item.id === message.id
                 ? { ...item, status: "error" as const }
@@ -216,6 +229,25 @@ export function ChatLayout() {
           •••
         </button>
       </header>
+
+      {persistenceError ? (
+        <p
+          role="alert"
+          className="border-b border-red-200 bg-red-50 px-4 py-2 text-center text-xs leading-5 text-red-800 sm:px-5"
+        >
+          Не удалось сохранить переписку в Supabase. Проверьте анонимный вход и
+          применённые миграции.
+        </p>
+      ) : null}
+      {adaptationError ? (
+        <p
+          role="alert"
+          className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs leading-5 text-amber-900 sm:px-5"
+        >
+          Не удалось загрузить настройки адаптации. Для ответа использованы
+          стандартные параметры.
+        </p>
+      ) : null}
 
       <div className="flex flex-1 flex-col justify-end gap-3 overflow-y-auto px-4 py-5 sm:px-7">
         <div className="text-center text-[10px] uppercase text-stone-400">
@@ -274,7 +306,7 @@ export function ChatLayout() {
 
       <form
         onSubmit={handleSubmit}
-        className="mb-16 flex items-center gap-2 border-t border-line bg-white p-3 sm:mb-0 sm:px-5 sm:pb-5"
+        className="mb-16 flex items-center gap-2 border-t border-line bg-white p-3 sm:px-5 sm:pb-5 lg:mb-0"
       >
         <label className="sr-only" htmlFor="chat-message">
           Сообщение для Иры
