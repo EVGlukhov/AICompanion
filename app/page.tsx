@@ -1,3 +1,4 @@
+import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
 import { StatusCard } from "@/components/ui/status-card";
 
@@ -30,13 +31,15 @@ export default function HomePage() {
   return (
     <ApplicationShell
       sidebar={
-        <div className="p-4">
-          <div className="font-semibold">Nearby</div>
+        <div className="flex h-full flex-col p-4">
+          <div className="pb-4 font-semibold">Nearby</div>
+          <AppNavigation />
         </div>
       }
       rightRail={
         <div className="p-4 text-sm text-stone-500">Current state</div>
       }
+      mobileNavigation={<AppNavigation variant="mobile" />}
     >
       <section
         className="mx-auto my-auto w-full max-w-[920px] rounded-shell border border-stone-300/60 bg-paper p-5 shadow-shell sm:p-7"

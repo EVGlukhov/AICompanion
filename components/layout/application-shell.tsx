@@ -4,12 +4,14 @@ type ApplicationShellProps = {
   sidebar: ReactNode;
   children: ReactNode;
   rightRail?: ReactNode;
+  mobileNavigation?: ReactNode;
 };
 
 export function ApplicationShell({
   sidebar,
   children,
   rightRail,
+  mobileNavigation,
 }: ApplicationShellProps) {
   return (
     <main className="min-h-dvh bg-[#ebece6] p-0 sm:p-4 lg:p-6">
@@ -26,6 +28,7 @@ export function ApplicationShell({
           </aside>
         ) : null}
       </section>
+      {mobileNavigation}
     </main>
   );
 }
