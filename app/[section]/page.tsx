@@ -1,5 +1,6 @@
 import { ChatLayout } from "@/components/chat/chat-layout";
 import { CharacterIntroduction } from "@/components/character/character-introduction";
+import { MemoryManager } from "@/components/character/memory-manager";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import {
@@ -40,27 +41,30 @@ export default async function SectionPage({
         </div>
       }
       rightRail={
-        <CharacterStatus
-          name={seedCharacter.profile.name}
-          mood={getCharacterMoodLabel(
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).mood,
-          )}
-          activity={
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).activity
-          }
-          moodLevel={
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).moodLevel
-          }
-        />
+        <>
+          <CharacterStatus
+            name={seedCharacter.profile.name}
+            mood={getCharacterMoodLabel(
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).mood,
+            )}
+            activity={
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).activity
+            }
+            moodLevel={
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).moodLevel
+            }
+          />
+          <MemoryManager initialMemories={seedCharacter.memories} />
+        </>
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >

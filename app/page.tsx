@@ -1,3 +1,4 @@
+import { MemoryManager } from "@/components/character/memory-manager";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
@@ -43,27 +44,30 @@ export default function HomePage() {
         </div>
       }
       rightRail={
-        <CharacterStatus
-          name={seedCharacter.profile.name}
-          mood={getCharacterMoodLabel(
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).mood,
-          )}
-          activity={
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).activity
-          }
-          moodLevel={
-            calculateCharacterMood(
-              seedCharacter.profile,
-              seedCharacter.lifeEvents,
-            ).moodLevel
-          }
-        />
+        <>
+          <CharacterStatus
+            name={seedCharacter.profile.name}
+            mood={getCharacterMoodLabel(
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).mood,
+            )}
+            activity={
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).activity
+            }
+            moodLevel={
+              calculateCharacterMood(
+                seedCharacter.profile,
+                seedCharacter.lifeEvents,
+              ).moodLevel
+            }
+          />
+          <MemoryManager initialMemories={seedCharacter.memories} />
+        </>
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
