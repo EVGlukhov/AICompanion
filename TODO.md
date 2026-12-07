@@ -35,7 +35,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Implement mood calculation based on personality and events.
 - [x] Implement daily character-state changes.
 - [x] Implement a chronological character life-events history.
-- [ ] Implement a safe character-reset state.
+- [x] Implement a safe character-reset state.
 
 ## 4. Chat and Memory
 
