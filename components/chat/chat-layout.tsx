@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import clsx from "clsx";
 import type { ChatMessage, ChatSession } from "@/types";
-import { createBrowserLocalChatRepository } from "@/lib/persistence/local-chat";
+import { createBrowserLocalRepository } from "@/lib/persistence/local-repository";
 import { createDemoReply } from "@/lib/ai/demo-responder";
 import { seedCharacter } from "@/lib/character/seed-character";
 
@@ -38,10 +39,10 @@ export function ChatLayout() {
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const repository = useRef(createBrowserLocalChatRepository());
+  const repository = useRef(createBrowserLocalRepository());
 
   useEffect(() => {
-    void repository.current.load("main").then((session) => {
+    void repository.current.loadChat("main").then((session) => {
       if (session) setMessages(session.messages);
     });
   }, []);
@@ -58,7 +59,7 @@ export function ChatLayout() {
       updatedAt: new Date().toISOString(),
     };
     try {
-      await repository.current.save(session);
+      await repository.current.saveChat(session);
       return true;
     } catch {
       return false;
@@ -159,7 +160,7 @@ export function ChatLayout() {
   }
 
   return (
-    <section className="flex min-h-dvh flex-col bg-[#fafaf7] lg:min-h-[720px]">
+    <section className="flex min-h-dvh flex-col bg-[#fafaf7] lg:min-h-180">
       <header className="flex h-16 items-center justify-between border-b border-line bg-white/90 px-4 sm:px-5">
         <div>
           <h1 className="text-sm font-bold text-ink">Ира</h1>
@@ -181,14 +182,20 @@ export function ChatLayout() {
         {messages.map((message) => (
           <article
             key={message.id}
-            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+            className={clsx("flex", {
+              "justify-end": message.role === "user",
+              "justify-start": message.role === "assistant",
+            })}
           >
             <div
-              className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[72%] ${
-                message.role === "user"
-                  ? "rounded-br-sm bg-sage/35 text-ink"
-                  : "rounded-bl-sm border border-line bg-white text-ink"
-              }`}
+              className={clsx(
+                "max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[72%]",
+                {
+                  "rounded-br-sm bg-sage/35 text-ink": message.role === "user",
+                  "rounded-bl-sm border border-line bg-white text-ink":
+                    message.role === "assistant",
+                },
+              )}
             >
               <p>{message.content}</p>
               {message.role === "user" && message.status === "sending" ? (

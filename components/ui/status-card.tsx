@@ -1,3 +1,5 @@
+import clsx from "clsx";
+
 type StatusCardProps = {
   label: string;
   value: string;
@@ -19,7 +21,7 @@ export function StatusCard({
       <div className="flex items-center justify-between text-xs font-bold uppercase text-stone-500">
         <span>{label}</span>
         <span
-          className={`size-2 rounded-full ring-4 ${dotRing} ${dotColor}`}
+          className={clsx("size-2 rounded-full ring-4", dotRing, dotColor)}
           aria-hidden="true"
         />
       </div>

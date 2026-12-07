@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpenText, MessageCircle, Newspaper, Settings } from "lucide-react";
+import clsx from "clsx";
 
 const navigation = [
   { label: "Чат", href: "/chat", icon: MessageCircle },
@@ -28,9 +29,13 @@ export function AppNavigation({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
-                active ? "font-bold text-ink" : "text-stone-500"
-              }`}
+              className={clsx(
+                "flex flex-col items-center justify-center gap-1 text-[11px]",
+                {
+                  "font-bold text-ink": active,
+                  "text-stone-500": !active,
+                },
+              )}
               aria-current={active ? "page" : undefined}
             >
               <Icon size={18} strokeWidth={active ? 2.25 : 1.75} />
@@ -51,11 +56,13 @@ export function AppNavigation({
           <Link
             key={item.href}
             href={item.href}
-            className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm ${
-              active
-                ? "bg-sage/20 font-bold text-ink"
-                : "text-stone-500 hover:bg-stone-50 hover:text-ink"
-            }`}
+            className={clsx(
+              "flex h-11 items-center gap-3 rounded-xl px-3 text-sm",
+              {
+                "bg-sage/20 font-bold text-ink": active,
+                "text-stone-500 hover:bg-stone-50 hover:text-ink": !active,
+              },
+            )}
             aria-current={active ? "page" : undefined}
           >
             <Icon size={18} strokeWidth={active ? 2.25 : 1.75} />
