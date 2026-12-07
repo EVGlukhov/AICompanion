@@ -1,5 +1,6 @@
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
+import { seedCharacter } from "@/lib/character/seed-character";
 import { ApplicationShell } from "@/components/layout/application-shell";
 
 const sections = ["chat", "life", "news", "settings"] as const;
@@ -34,10 +35,10 @@ export default async function SectionPage({
       }
       rightRail={
         <CharacterStatus
-          name="Ира"
+          name={seedCharacter.profile.name}
           mood="Спокойное"
-          activity="Спокойна и любопытна"
-          moodLevel={68}
+          activity={seedCharacter.state.activity}
+          moodLevel={seedCharacter.state.moodLevel}
         />
       }
       mobileNavigation={<AppNavigation variant="mobile" />}

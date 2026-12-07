@@ -1,6 +1,7 @@
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
+import { seedCharacter } from "@/lib/character/seed-character";
 import { StatusCard } from "@/components/ui/status-card";
 
 const services = [
@@ -39,10 +40,10 @@ export default function HomePage() {
       }
       rightRail={
         <CharacterStatus
-          name="Ира"
+          name={seedCharacter.profile.name}
           mood="Спокойное"
-          activity="Спокойна и любопытна"
-          moodLevel={68}
+          activity={seedCharacter.state.activity}
+          moodLevel={seedCharacter.state.moodLevel}
         />
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
