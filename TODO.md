@@ -6,9 +6,11 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 ## 1. Base Repository Setup
 
-- [ ] Initialize a Next.js + TypeScript project at the repository root.
+- [x] Initialize a Next.js + TypeScript project at the repository root.
 - [ ] Configure ESLint and project formatting.
 - [ ] Add base npm scripts for dev, build, lint, and test.
+- [ ] Configure GitHub Pages deployment for the static Next.js build.
+- [ ] Add Docker Compose configuration for local development.
 - [ ] Create the initial `app`, `components`, `lib`, `types`, and `tests` folder structure.
 - [ ] Create a basic `README.md` with the project purpose, stack, and setup instructions.
 - [ ] Create the initial project health-check screen.
