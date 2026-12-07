@@ -1,0 +1,76 @@
+# AI Companion: Nearby
+
+AI Companion: Nearby is an adaptive desktop and mobile companion application. It combines character state, chat memory, local news, and an optional GigaChat integration with a safe demo fallback.
+
+## Stack
+
+- Next.js App Router
+- React and TypeScript
+- Supabase with local persistence fallback
+- GigaChat with demo responder fallback
+- Docker Compose for local development
+- GitHub Pages for static deployment
+- ESLint and Prettier
+
+## Project structure
+
+- `app`: Next.js routes and layouts
+- `components`: UI, layout, chat, character, and news components
+- `lib`: AI, persistence, and adaptation integrations
+- `types`: framework-independent domain contracts
+- `tests`: unit and integration tests
+- `.github/extensions`: Copilot Canvas design preview
+
+## Local development
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the Next.js development server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+With Docker Compose:
+
+```bash
+npm run docker:up
+```
+
+Stop the containers:
+
+```bash
+npm run docker:down
+```
+
+## Quality checks
+
+```bash
+npm run check
+npm run build
+npm run test
+```
+
+- `check`: format, lint, and TypeScript validation
+- `build`: production Next.js build
+- `test`: Node test runner entry point
+
+## GitHub Pages
+
+The project includes a GitHub Actions workflow for static deployment:
+
+```bash
+npm run build:pages
+```
+
+The generated `out` directory is published to GitHub Pages. Deployment runs automatically from `main` through `.github/workflows/deploy-pages.yml`.
+
+## Development status
+
+The implementation roadmap is maintained in `TODO.md`. External services currently use demo/local fallbacks until their integrations are implemented.
