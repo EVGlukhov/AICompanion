@@ -73,6 +73,12 @@ npm run build:pages
 
 The generated `out` directory is published to GitHub Pages. Deployment runs automatically from `main` through `.github/workflows/deploy-pages.yml`.
 
+## Credential security
+
+GigaChat credentials are read only on the server from `GIGACHAT_CLIENT_ID`, `GIGACHAT_CLIENT_SECRET`, and GigaChat endpoints. These values must never be added to `NEXT_PUBLIC_*` variables or imported into client components.
+
+Supabase public configuration is limited to the URL and anonymous key. The service role key belongs only to server-side repository code.
+
 ## Development status
 
 The implementation roadmap is maintained in `TODO.md`. External services currently use demo/local fallbacks until their integrations are implemented.
