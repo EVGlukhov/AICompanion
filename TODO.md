@@ -50,7 +50,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 ## 5. GigaChat and Adaptation
 
-- [ ] Connect a server-side GigaChat client through environment variables.
+- [x] Connect a server-side GigaChat client through environment variables.
 - [ ] Implement an AI-layer contract with GigaChat/demo switching.
 - [ ] Build the system prompt from the profile, mood, memory, and recent history.
 - [ ] Keep GigaChat credentials and secrets safely hidden on the server.
