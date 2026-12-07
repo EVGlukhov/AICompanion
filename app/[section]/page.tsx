@@ -73,11 +73,17 @@ export default async function SectionPage({
       {section === "chat" ? (
         <ChatLayout />
       ) : section === "life" ? (
-        <CharacterIntroduction character={seedCharacter} />
+        <div className="h-full overflow-y-auto">
+          <CharacterIntroduction character={seedCharacter} />
+        </div>
       ) : section === "news" ? (
-        <NewsPage />
+        <div className="h-full overflow-y-auto">
+          <NewsPage />
+        </div>
       ) : section === "settings" ? (
-        <AdaptationSettings />
+        <div className="h-full overflow-y-auto">
+          <AdaptationSettings />
+        </div>
       ) : (
         <section className="flex min-h-dvh items-center justify-center p-6">
           <div className="text-center">

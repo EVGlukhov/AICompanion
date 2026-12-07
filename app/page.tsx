@@ -72,7 +72,7 @@ export default function HomePage() {
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
       <section
-        className="mx-auto my-auto w-full max-w-[920px] rounded-shell border border-stone-300/60 bg-paper p-5 shadow-shell sm:p-7"
+        className="mx-auto my-auto w-full max-w-230 rounded-shell border border-stone-300/60 bg-paper p-5 shadow-shell sm:p-7"
         aria-labelledby="health-title"
       >
         <header className="flex items-start justify-between gap-4">
@@ -82,7 +82,7 @@ export default function HomePage() {
             </p>
             <h1
               id="health-title"
-              className="font-serif text-3xl font-semibold text-stone-900 sm:text-[42px]"
+              className="font-serif text-3xl font-semibold text-stone-900 sm:text-4xl"
             >
               Живой собеседник
             </h1>

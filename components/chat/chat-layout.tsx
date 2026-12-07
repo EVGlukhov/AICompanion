@@ -160,7 +160,7 @@ export function ChatLayout() {
   }
 
   return (
-    <section className="flex min-h-dvh flex-col bg-[#fafaf7] lg:min-h-180">
+    <section className="flex h-dvh flex-col bg-chat lg:h-full">
       <header className="flex h-16 items-center justify-between border-b border-line bg-white/90 px-4 sm:px-5">
         <div>
           <h1 className="text-sm font-bold text-ink">Ира</h1>
@@ -240,7 +240,7 @@ export function ChatLayout() {
         <input
           id="chat-message"
           name="message"
-          className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-[#fafaf7] px-4 text-sm text-ink outline-none focus:border-sage-dark"
+          className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-input px-4 text-sm text-ink outline-none focus:border-sage-dark"
           placeholder="Напишите Ире…"
           autoComplete="off"
           value={draft}
