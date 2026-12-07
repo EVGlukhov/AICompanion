@@ -1,3 +1,4 @@
+import { ApplicationShell } from "@/components/layout/application-shell";
 import { StatusCard } from "@/components/ui/status-card";
 
 const services = [
@@ -27,9 +28,18 @@ const services = [
 
 export default function HomePage() {
   return (
-    <main className="grid min-h-screen place-items-start px-4 py-4 sm:place-items-center sm:p-8">
+    <ApplicationShell
+      sidebar={
+        <div className="p-4">
+          <div className="font-semibold">Nearby</div>
+        </div>
+      }
+      rightRail={
+        <div className="p-4 text-sm text-stone-500">Current state</div>
+      }
+    >
       <section
-        className="w-full max-w-[920px] rounded-2xl border border-stone-300/60 bg-[#f7f6f1] p-5 shadow-[0_24px_70px_rgba(60,66,61,0.14)] sm:p-7"
+        className="mx-auto my-auto w-full max-w-[920px] rounded-shell border border-stone-300/60 bg-paper p-5 shadow-shell sm:p-7"
         aria-labelledby="health-title"
       >
         <header className="flex items-start justify-between gap-4">
@@ -69,6 +79,6 @@ export default function HomePage() {
           <span>Build: development</span>
         </footer>
       </section>
-    </main>
+    </ApplicationShell>
   );
 }

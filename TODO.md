@@ -21,7 +21,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 ## 2. Design and Shared Layout
 
 - [x] Define the visual system: colors, typography, spacing, and states.
-- [ ] Build an adaptive application shell for desktop and mobile.
+- [x] Build an adaptive application shell for desktop and mobile.
 - [ ] Add navigation between the Chat, Life, News, and Settings sections.
 - [ ] Implement loading, empty-screen, and interface error states.
 - [ ] Add a character-status component for mood and activity.
