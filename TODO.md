@@ -14,7 +14,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Configure VS Code/Copilot extensions and Canvas preview infrastructure.
 - [x] Create the initial `app`, `components`, `lib`, `types`, and `tests` folder structure.
 - [x] Create a basic `README.md` with the project purpose, stack, and setup instructions.
-- [ ] Create the initial project health-check screen.
+- [x] Create the initial project health-check screen.
 - [ ] Add `.env.example` for all external services.
 - [ ] Create the first application architecture blueprint and data-flow overview.
 

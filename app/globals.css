@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(rgba(23, 26, 25, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 26, 25, 0.035) 1px, transparent 1px),
+    #ebece6;
+  background-size: 32px 32px;
+  color: #171a19;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
