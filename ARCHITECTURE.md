@@ -2,7 +2,7 @@
 
 ## Goals
 
-AI Companion: Nearby keeps UI, domain contracts, side effects, and external integrations in separate boundaries. The implementation should remain usable with local demo data and fall back cleanly when GigaChat or Supabase is unavailable.
+AI Companion: Nearby keeps UI, domain contracts, side effects, and external integrations in separate boundaries. The implementation should remain usable with local demo data and fall back cleanly when YandexGPT or Supabase is unavailable.
 
 ## Layers
 
@@ -13,7 +13,7 @@ flowchart TD
   UseCase --> AI[AI adapter]
   UseCase --> Repo[Persistence repository]
   UseCase --> Adapt[Adaptation rules]
-  AI --> GigaChat[GigaChat server client]
+  AI --> YandexGPT[YandexGPT server client]
   AI --> Demo[Demo responder]
   Repo --> Supabase[Supabase]
   Repo --> Local[Local storage fallback]
@@ -23,7 +23,7 @@ flowchart TD
 - `app/`: route composition, layouts, metadata, loading, and error surfaces
 - `components/`: presentation and interaction components grouped by feature
 - `types/`: framework-independent domain contracts
-- `lib/ai/`: AI provider contract, prompt assembly, GigaChat adapter, and demo responder
+- `lib/ai/`: AI provider contract, prompt assembly, YandexGPT adapter, and demo responder
 - `lib/persistence/`: shared repository contract plus Supabase and local implementations
 - `lib/adaptation/`: explicit user-action rules and parameter updates
 - `tests/unit/`: isolated domain and adapter behavior
@@ -33,12 +33,12 @@ flowchart TD
 
 1. A chat component captures a message and sends it to an application use case.
 2. The use case loads profile, mood, memory, and recent history from persistence.
-3. The AI layer builds a system prompt and dispatches to GigaChat or the demo responder.
+3. The AI layer builds a system prompt and dispatches to YandexGPT or the demo responder.
 4. The returned message is saved with the updated chat history.
 5. Memory extraction and adaptation run only from typed, explicit application events.
 6. The UI renders optimistic message state, loading, retry, and error states.
 
-GigaChat credentials remain server-only. Client components must use an API route or server action rather than importing the GigaChat adapter.
+YandexGPT credentials remain server-only. Client components must use an API route or server action rather than importing the YandexGPT adapter.
 
 ## Persistence flow
 

@@ -1,6 +1,6 @@
 # Application libraries
 
-- `ai`: GigaChat and demo responder adapters
+- `ai`: YandexGPT and demo responder adapters
 - `persistence`: local storage and Supabase repositories
 - `adaptation`: explicit-action rules and parameter adaptation
 

@@ -5,8 +5,6 @@ import type { FormEvent } from "react";
 import clsx from "clsx";
 import type { ChatMessage, ChatSession } from "@/types";
 import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
-import { createDemoReply } from "@/lib/ai/demo-responder";
-import { seedCharacter } from "@/lib/character/seed-character";
 
 const seedMessages: ChatMessage[] = [
   {
@@ -96,24 +94,47 @@ export function ChatLayout() {
     setDraft("");
     setIsTyping(true);
 
-    window.setTimeout(() => {
-      setMessages((current) => {
-        const sentMessages = current.map((item) =>
-          item.id === message.id ? { ...item, status: "sent" as const } : item,
+    void fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: content,
+        history: optimisticMessages,
+      }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Chat API request failed");
+        return (await response.json()) as { content: string };
+      })
+      .then((replyPayload) => {
+        setMessages((current) => {
+          const sentMessages = current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "sent" as const }
+              : item,
+          );
+          const reply: ChatMessage = {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: replyPayload.content,
+            createdAt: new Date().toISOString(),
+            status: "sent",
+          };
+          const nextMessages = [...sentMessages, reply];
+          void persist(nextMessages);
+          return nextMessages;
+        });
+      })
+      .catch(() => {
+        setMessages((current) =>
+          current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "error" as const }
+              : item,
+          ),
         );
-        const reply: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: createDemoReply(content, seedCharacter),
-          createdAt: new Date().toISOString(),
-          status: "sent",
-        };
-        const nextMessages = [...sentMessages, reply];
-        void persist(nextMessages);
-        return nextMessages;
-      });
-      setIsTyping(false);
-    }, 700);
+      })
+      .finally(() => setIsTyping(false));
   }
 
   function retryMessage(message: ChatMessage) {
@@ -136,26 +157,47 @@ export function ChatLayout() {
         return;
       }
 
-      window.setTimeout(() => {
-        setMessages((current) => {
-          const sentMessages = current.map((item) =>
-            item.id === message.id
-              ? { ...item, status: "sent" as const }
-              : item,
+      void fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: message.content,
+          history: optimisticMessages,
+        }),
+      })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Chat API request failed");
+          return (await response.json()) as { content: string };
+        })
+        .then((replyPayload) => {
+          setMessages((current) => {
+            const sentMessages = current.map((item) =>
+              item.id === message.id
+                ? { ...item, status: "sent" as const }
+                : item,
+            );
+            const reply: ChatMessage = {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: replyPayload.content,
+              createdAt: new Date().toISOString(),
+              status: "sent",
+            };
+            const nextMessages = [...sentMessages, reply];
+            void persist(nextMessages);
+            return nextMessages;
+          });
+        })
+        .catch(() => {
+          setMessages((current) =>
+            current.map((item) =>
+              item.id === message.id
+                ? { ...item, status: "error" as const }
+                : item,
+            ),
           );
-          const reply: ChatMessage = {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            content: createDemoReply(message.content, seedCharacter),
-            createdAt: new Date().toISOString(),
-            status: "sent",
-          };
-          const nextMessages = [...sentMessages, reply];
-          void persist(nextMessages);
-          return nextMessages;
-        });
-        setIsTyping(false);
-      }, 700);
+        })
+        .finally(() => setIsTyping(false));
     });
   }
 

@@ -2,7 +2,7 @@
 
 Workflow: Complete tasks strictly in order. After completing a task, create one commit using Conventional Commits. A task is complete only after its result has been verified and checked off in this file.
 
-Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo fallback, and an adaptive desktop/mobile UI.
+Stack: Next.js, TypeScript, Supabase with a local fallback, YandexGPT with a demo fallback, and an adaptive desktop/mobile UI.
 
 ## 1. Base Repository Setup
 
@@ -48,12 +48,12 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Account for mood and memory in demo-responder replies.
 - [x] Add send-error handling and a response retry action.
 
-## 5. GigaChat and Adaptation
+## 5. YandexGPT and Adaptation
 
-- [x] Connect a server-side GigaChat client through environment variables.
-- [x] Implement an AI-layer contract with GigaChat/demo switching.
+- [x] Connect a server-side YandexGPT client through environment variables.
+- [x] Implement an AI-layer contract with YandexGPT/demo switching.
 - [x] Build the system prompt from the profile, mood, memory, and recent history.
-- [x] Keep GigaChat credentials and secrets safely hidden on the server.
+- [x] Keep YandexGPT credentials and secrets safely hidden on the server.
 - [x] Implement timeout handling and 4xx/5xx error fallback to demo mode.
 - [x] Adapt parameters based on explicitly recorded user actions.
 - [x] Add an adaptation-settings screen with weights and explanations of data influence.

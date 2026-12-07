@@ -9,7 +9,7 @@
 ## Development decisions
 
 - Demo mode remains functional without external credentials.
-- GigaChat secrets stay server-only and are never exposed as public environment variables.
+- YandexGPT secrets stay server-only and are never exposed as public environment variables.
 - Supabase is optional; the repository falls back to local storage on unavailable configuration or requests.
 - Character and chat state use explicit domain contracts and avoid framework coupling in core logic.
 - News interests change only through explicit source-open actions.

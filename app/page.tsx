@@ -25,7 +25,7 @@ const services = [
   {
     label: "ИИ-слой",
     value: "Демо режим",
-    detail: "Учётные данные GigaChat пока не нужны",
+    detail: "Учётные данные YandexGPT пока не нужны",
   },
   {
     label: "Хранение",
