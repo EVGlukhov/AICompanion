@@ -1,3 +1,4 @@
+import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
 
@@ -32,7 +33,12 @@ export default async function SectionPage({
         </div>
       }
       rightRail={
-        <div className="p-4 text-sm text-stone-500">Текущее состояние</div>
+        <CharacterStatus
+          name="Ира"
+          mood="Спокойное"
+          activity="Спокойна и любопытна"
+          moodLevel={68}
+        />
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
