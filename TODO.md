@@ -46,7 +46,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Add types and rules for extracting long-term memory from user messages.
 - [x] Implement display and management of saved memories.
 - [x] Account for mood and memory in demo-responder replies.
-- [ ] Add send-error handling and a response retry action.
+- [x] Add send-error handling and a response retry action.
 
 ## 5. GigaChat and Adaptation
 

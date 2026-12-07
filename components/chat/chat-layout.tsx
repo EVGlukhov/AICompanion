@@ -50,14 +50,19 @@ export function ChatLayout() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  function persist(nextMessages: ChatMessage[]) {
+  async function persist(nextMessages: ChatMessage[]): Promise<boolean> {
     const session: ChatSession = {
       id: "main",
       characterId: "ira",
       messages: nextMessages,
       updatedAt: new Date().toISOString(),
     };
-    void repository.current.save(session);
+    try {
+      await repository.current.save(session);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -66,10 +71,7 @@ export function ChatLayout() {
     if (!content) return;
 
     const message: ChatMessage = {
-      id:
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `message-${Date.now()}`,
+      id: crypto.randomUUID(),
       role: "user",
       content,
       createdAt: new Date().toISOString(),
@@ -78,7 +80,18 @@ export function ChatLayout() {
 
     const optimisticMessages = [...messages, message];
     setMessages(optimisticMessages);
-    persist(optimisticMessages);
+    void persist(optimisticMessages).then((saved) => {
+      if (!saved) {
+        setMessages((current) =>
+          current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "error" as const }
+              : item,
+          ),
+        );
+        setIsTyping(false);
+      }
+    });
     setDraft("");
     setIsTyping(true);
 
@@ -88,21 +101,61 @@ export function ChatLayout() {
           item.id === message.id ? { ...item, status: "sent" as const } : item,
         );
         const reply: ChatMessage = {
-          id:
-            typeof crypto !== "undefined" && "randomUUID" in crypto
-              ? crypto.randomUUID()
-              : `reply-${Date.now()}`,
+          id: crypto.randomUUID(),
           role: "assistant",
           content: createDemoReply(content, seedCharacter),
           createdAt: new Date().toISOString(),
           status: "sent",
         };
         const nextMessages = [...sentMessages, reply];
-        persist(nextMessages);
+        void persist(nextMessages);
         return nextMessages;
       });
       setIsTyping(false);
     }, 700);
+  }
+
+  function retryMessage(message: ChatMessage) {
+    const optimisticMessages = messages.map((item) =>
+      item.id === message.id ? { ...item, status: "sending" as const } : item,
+    );
+    setMessages(optimisticMessages);
+    setIsTyping(true);
+
+    void persist(optimisticMessages).then((saved) => {
+      if (!saved) {
+        setMessages((current) =>
+          current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "error" as const }
+              : item,
+          ),
+        );
+        setIsTyping(false);
+        return;
+      }
+
+      window.setTimeout(() => {
+        setMessages((current) => {
+          const sentMessages = current.map((item) =>
+            item.id === message.id
+              ? { ...item, status: "sent" as const }
+              : item,
+          );
+          const reply: ChatMessage = {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: createDemoReply(message.content, seedCharacter),
+            createdAt: new Date().toISOString(),
+            status: "sent",
+          };
+          const nextMessages = [...sentMessages, reply];
+          void persist(nextMessages);
+          return nextMessages;
+        });
+        setIsTyping(false);
+      }, 700);
+    });
   }
 
   return (
@@ -140,6 +193,20 @@ export function ChatLayout() {
               <p>{message.content}</p>
               {message.role === "user" && message.status === "sending" ? (
                 <p className="mt-1 text-[10px] text-stone-500">Отправляется…</p>
+              ) : null}
+              {message.role === "user" && message.status === "error" ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="text-[10px] text-red-600">
+                    Не отправлено
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => retryMessage(message)}
+                    className="text-[10px] font-bold text-ink underline"
+                  >
+                    Повторить
+                  </button>
+                </div>
               ) : null}
             </div>
           </article>
