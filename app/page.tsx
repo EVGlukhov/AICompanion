@@ -4,26 +4,26 @@ import { StatusCard } from "@/components/ui/status-card";
 
 const services = [
   {
-    label: "Application",
+    label: "Приложение",
     value: "Next.js 16",
-    detail: "App Router and static export are configured",
+    detail: "Настроены App Router и статическая сборка",
     tone: "ready" as const,
   },
   {
-    label: "Language",
+    label: "Язык",
     value: "TypeScript",
-    detail: "Strict type checking is active",
+    detail: "Включена строгая проверка типов",
     tone: "ready" as const,
   },
   {
-    label: "AI layer",
-    value: "Demo mode",
-    detail: "GigaChat credentials are not required yet",
+    label: "ИИ-слой",
+    value: "Демо режим",
+    detail: "Учётные данные GigaChat пока не нужны",
   },
   {
-    label: "Persistence",
-    value: "Local fallback",
-    detail: "Supabase integration is planned",
+    label: "Хранение",
+    value: "Локальное",
+    detail: "Интеграция Supabase запланирована",
   },
 ];
 
@@ -32,12 +32,12 @@ export default function HomePage() {
     <ApplicationShell
       sidebar={
         <div className="flex h-full flex-col p-4">
-          <div className="pb-4 font-semibold">Nearby</div>
+          <div className="pb-4 font-semibold">ИИ Друг</div>
           <AppNavigation />
         </div>
       }
       rightRail={
-        <div className="p-4 text-sm text-stone-500">Current state</div>
+        <div className="p-4 text-sm text-stone-500">Текущее состояние</div>
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
@@ -48,13 +48,13 @@ export default function HomePage() {
         <header className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-1.5 text-xs font-bold uppercase text-stone-500">
-              System status
+              Состояние системы
             </p>
             <h1
               id="health-title"
               className="font-serif text-3xl font-semibold text-stone-900 sm:text-[42px]"
             >
-              AI Companion: Nearby
+              ИИ Друг
             </h1>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-900">
@@ -62,13 +62,12 @@ export default function HomePage() {
               className="size-2 rounded-full bg-emerald-600 ring-4 ring-emerald-100"
               aria-hidden="true"
             />
-            Healthy
+            Работает
           </span>
         </header>
 
         <p className="my-5 max-w-xl leading-6 text-stone-500">
-          The project is initialized and ready for the adaptive application
-          layers.
+          Проект готов к работе и адаптивным уровням приложения.
         </p>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -78,8 +77,8 @@ export default function HomePage() {
         </div>
 
         <footer className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>Environment: local demo</span>
-          <span>Build: development</span>
+          <span>Среда: локальная демоверсия</span>
+          <span>Сборка: разработка</span>
         </footer>
       </section>
     </ApplicationShell>

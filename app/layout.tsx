@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Companion: Nearby",
-  description: "A persistent adaptive AI companion.",
+  title: "ИИ Друг",
+  description: "Адаптивный ИИ-компаньон для общения и личной истории.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <body>{children}</body>
     </html>
   );

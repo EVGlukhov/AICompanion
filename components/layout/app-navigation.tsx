@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { BookOpenText, MessageCircle, Newspaper, Settings } from "lucide-react";
 
 const navigation = [
-  { label: "Chat", href: "/chat", icon: MessageCircle },
-  { label: "Life", href: "/life", icon: BookOpenText },
-  { label: "News", href: "/news", icon: Newspaper },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Чат", href: "/chat", icon: MessageCircle },
+  { label: "Жизнь", href: "/life", icon: BookOpenText },
+  { label: "Новости", href: "/news", icon: Newspaper },
+  { label: "Настройки", href: "/settings", icon: Settings },
 ];
 
 export function AppNavigation({

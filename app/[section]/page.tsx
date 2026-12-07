@@ -15,25 +15,31 @@ export default async function SectionPage({
   params: Promise<{ section: Section }>;
 }) {
   const { section } = await params;
-  const title = section.charAt(0).toUpperCase() + section.slice(1);
+  const titles = {
+    chat: "Чат",
+    life: "Жизнь",
+    news: "Новости",
+    settings: "Настройки",
+  };
+  const title = titles[section];
 
   return (
     <ApplicationShell
       sidebar={
         <div className="flex h-full flex-col p-4">
-          <div className="pb-4 font-semibold">Nearby</div>
+          <div className="pb-4 font-semibold">ИИ Друг</div>
           <AppNavigation />
         </div>
       }
       rightRail={
-        <div className="p-4 text-sm text-stone-500">Current state</div>
+        <div className="p-4 text-sm text-stone-500">Текущее состояние</div>
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
     >
       <section className="flex min-h-dvh items-center justify-center p-6">
         <div className="text-center">
           <p className="mb-2 text-xs font-bold uppercase text-stone-500">
-            Section
+            Раздел
           </p>
           <h1 className="font-serif text-3xl text-ink">{title}</h1>
         </div>
