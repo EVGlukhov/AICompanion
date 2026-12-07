@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #171a19;
+  --color-paper: #f7f6f1;
+  --color-sage: #91a78e;
+  --color-sage-dark: #667967;
+  --color-peach: #edbfa9;
+  --color-cream: #f1ecdf;
+  --color-line: #e3e5de;
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --radius-shell: 16px;
+  --radius-panel: 12px;
+  --shadow-shell: 0 24px 70px rgba(60, 66, 61, 0.14);
+}
+
 :root {
   color-scheme: light;
 }
