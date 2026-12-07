@@ -31,7 +31,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 
 - [x] Define character types: profile, traits, relationships, memory, settings, and current state.
 - [x] Create a seed character profile with a biography and personality.
-- [ ] Build the initial character-introduction page.
+- [x] Build the initial character-introduction page.
 - [ ] Implement mood calculation based on personality and events.
 - [ ] Implement daily character-state changes.
 - [ ] Implement a chronological character life-events history.
