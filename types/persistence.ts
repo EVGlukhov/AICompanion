@@ -50,7 +50,7 @@ export type LifeEventRow = {
   profile_id: string;
   title: string;
   description: string;
-  type: "memory" | "conversation" | "mood" | "goal" | "milestone";
+  type: "memory" | "conversation" | "mood" | "goal" | "milestone" | "story";
   occurred_at: string;
 };
 

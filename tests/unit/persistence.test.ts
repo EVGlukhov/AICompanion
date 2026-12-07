@@ -5,6 +5,7 @@ import {
   resetAdaptationWeights,
   seedAdaptationWeights,
 } from "@/lib/adaptation/action-adaptation";
+import { createDailyCharacterStory } from "@/lib/character/daily-story";
 
 function createMemoryStorage() {
   const values = new Map<string, string>();
@@ -41,6 +42,20 @@ describe("local persistence fallback", () => {
     expect(
       await repository.loadAdaptationWeights(seedCharacter.profile.id),
     ).toEqual(resetAdaptationWeights());
+  });
+
+  it("persists a fictional character story in local storage", async () => {
+    const repository = createLocalRepository(createMemoryStorage());
+    const story = createDailyCharacterStory(
+      seedCharacter.lifeEvents,
+      new Date("2026-12-08T12:00:00.000Z"),
+    );
+    if (!story) throw new Error("Expected a daily story");
+
+    await repository.addLifeEvent(seedCharacter.profile.id, story);
+    const character = await repository.loadCharacter(seedCharacter.profile.id);
+
+    expect(character?.lifeEvents).toContainEqual(story);
   });
 
   it("clears character and chat data on reset", async () => {

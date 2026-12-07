@@ -83,7 +83,7 @@ To enable Supabase persistence:
 
 1. Set `NEXT_PUBLIC_PERSISTENCE_PROVIDER="supabase"` and provide the Supabase URL and anonymous key in `.env.local`.
 2. Enable anonymous sign-ins in the Supabase project's Auth settings.
-3. Apply `supabase/migrations/202612070001_initial_schema.sql`, `supabase/migrations/202612080001_anonymous_chat_persistence.sql`, and `supabase/migrations/202612080002_authenticated_table_grants.sql` in the Supabase SQL Editor.
+3. Apply `supabase/migrations/202612070001_initial_schema.sql`, `supabase/migrations/202612080001_anonymous_chat_persistence.sql`, `supabase/migrations/202612080002_authenticated_table_grants.sql`, and `supabase/migrations/202612080003_daily_character_stories.sql` in the Supabase SQL Editor.
 
 Each browser gets its own anonymous user and can only access rows belonging to that user. Anonymous users cannot recover their data or sync it across devices.
 

@@ -7,6 +7,7 @@ const labels: Record<CharacterLifeEvent["type"], string> = {
   mood: "Настроение",
   goal: "Цель",
   milestone: "Веха",
+  story: "Вымышленная история",
 };
 
 export function LifeEventsHistory({
@@ -21,6 +22,11 @@ export function LifeEventsHistory({
       <h2 id="life-events-title" className="text-sm font-bold text-ink">
         История жизни
       </h2>
+      <p className="mt-2 text-xs leading-5 text-stone-500">
+        Личные истории Иры вымышлены и не являются новостями или проверенными
+        событиями. Новая заметка появляется не чаще раза в день при открытии
+        чата или этого раздела.
+      </p>
       <ol className="mt-3 space-y-3">
         {chronological.map((event) => (
           <li

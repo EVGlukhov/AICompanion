@@ -1,7 +1,9 @@
-import type { CharacterModel, ChatSession } from "@/types";
+import type { CharacterLifeEvent, CharacterModel, ChatSession } from "@/types";
 import type { AppRepository } from "./repository";
 import type { LocalChatStorage } from "./local-chat";
 import { createLocalChatRepository } from "./local-chat";
+import { addLifeEvent as appendLifeEvent } from "@/lib/character/life-events";
+import { seedCharacter } from "@/lib/character/seed-character";
 import {
   isAdaptationWeights,
   resetAdaptationWeights,
@@ -45,6 +47,14 @@ export function createLocalRepository(
         );
       }
       return character;
+    },
+    async addLifeEvent(profileId, event: CharacterLifeEvent) {
+      const character =
+        (await this.loadCharacter(profileId)) ?? structuredClone(seedCharacter);
+      await this.saveCharacter({
+        ...character,
+        lifeEvents: appendLifeEvent(character.lifeEvents, event),
+      });
     },
     async loadAdaptationWeights(profileId) {
       const raw = storage?.getItem(adaptationKey(profileId));

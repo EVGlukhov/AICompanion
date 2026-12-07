@@ -6,6 +6,7 @@ import clsx from "clsx";
 import type { ChatMessage, ChatSession } from "@/types";
 import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
 import { createMessageId } from "@/lib/chat/message-id";
+import { ensureDailyCharacterStory } from "@/lib/character/daily-story";
 import {
   seedAdaptationWeights,
   type AdaptationWeights,
@@ -27,6 +28,7 @@ export function ChatLayout() {
   const [isTyping, setIsTyping] = useState(false);
   const [persistenceError, setPersistenceError] = useState(false);
   const [adaptationError, setAdaptationError] = useState(false);
+  const [dailyStoryError, setDailyStoryError] = useState(false);
   const messagesRef = useRef(messages);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const repository = useRef(createConfiguredRepository());
@@ -42,6 +44,12 @@ export function ChatLayout() {
 
   useEffect(() => {
     let active = true;
+    void ensureDailyCharacterStory(repository.current, "ira").catch(
+      (error: unknown) => {
+        console.error("Unable to persist the daily character story", error);
+        if (active) setDailyStoryError(true);
+      },
+    );
     void repository.current
       .loadChat("main")
       .then((session) => {
@@ -246,6 +254,15 @@ export function ChatLayout() {
         >
           Не удалось загрузить настройки адаптации. Для ответа использованы
           стандартные параметры.
+        </p>
+      ) : null}
+      {dailyStoryError ? (
+        <p
+          role="alert"
+          className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs leading-5 text-amber-900 sm:px-5"
+        >
+          Не удалось сохранить сегодняшнюю историю Иры. Проверьте подключение и
+          миграцию истории персонажа.
         </p>
       ) : null}
 

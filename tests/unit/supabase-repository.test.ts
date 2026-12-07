@@ -74,6 +74,13 @@ describe("Supabase repository", () => {
       ...seedAdaptationWeights,
       memoryInfluence: 20,
     });
+    await repository.addLifeEvent("ira", {
+      id: "daily-story-2026-12-08",
+      title: "Заметка 1: Новая мелодия",
+      description: "Ира нашла мелодию со спокойным ритмом.",
+      type: "story",
+      occurredAt: "2026-12-08T00:00:00.000Z",
+    });
 
     expect(supabaseMocks.signInAnonymously).toHaveBeenCalledOnce();
     expect(supabaseMocks.upserts).toEqual(
@@ -121,6 +128,14 @@ describe("Supabase repository", () => {
           values: expect.objectContaining({
             profile_id: profileId,
             memory_influence: 20,
+          }),
+        },
+        {
+          table: "life_events",
+          values: expect.objectContaining({
+            id: `${profileId}:daily-story-2026-12-08`,
+            profile_id: profileId,
+            type: "story",
           }),
         },
       ]),

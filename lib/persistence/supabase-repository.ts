@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AppRepository } from "./repository";
-import type { CharacterModel } from "@/types";
+import type { CharacterLifeEvent, CharacterModel } from "@/types";
 import { seedCharacter } from "@/lib/character/seed-character";
 import type { Database } from "@/types/supabase";
 import {
@@ -181,6 +181,19 @@ export function createSupabaseRepository(): AppRepository {
       }
 
       return character;
+    },
+    async addLifeEvent(_profileId, event: CharacterLifeEvent) {
+      const profileId = await getAnonymousUserId(client);
+      await ensureProfile(profileId);
+      const { error } = await client.from("life_events").upsert({
+        id: storedId(profileId, event.id),
+        profile_id: profileId,
+        title: event.title,
+        description: event.description,
+        type: event.type,
+        occurred_at: event.occurredAt,
+      });
+      if (error) throw error;
     },
     async loadAdaptationWeights() {
       const profileId = await getAnonymousUserId(client);

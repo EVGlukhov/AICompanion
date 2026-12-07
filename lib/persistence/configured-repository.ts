@@ -28,6 +28,7 @@ export function createConfiguredRepository(): AppRepository {
       return localCharacter ? supabase.saveCharacter(localCharacter) : null;
     },
     saveCharacter: (character) => supabase.saveCharacter(character),
+    addLifeEvent: (profileId, event) => supabase.addLifeEvent(profileId, event),
     loadAdaptationWeights: (profileId) =>
       supabase.loadAdaptationWeights(profileId),
     saveAdaptationWeights: (profileId, weights) =>

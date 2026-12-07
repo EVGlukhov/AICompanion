@@ -53,7 +53,7 @@ export type CharacterLifeEvent = {
   id: string;
   title: string;
   description: string;
-  type: "memory" | "conversation" | "mood" | "goal" | "milestone";
+  type: "memory" | "conversation" | "mood" | "goal" | "milestone" | "story";
   occurredAt: string;
 };
 

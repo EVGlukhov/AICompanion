@@ -1,4 +1,9 @@
-import type { CharacterModel } from "@/types";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { CharacterLifeEvent, CharacterModel } from "@/types";
+import { ensureDailyCharacterStory } from "@/lib/character/daily-story";
+import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
 import { LifeEventsHistory } from "./life-events-history";
 
 export function CharacterIntroduction({
@@ -6,6 +11,33 @@ export function CharacterIntroduction({
 }: {
   character: CharacterModel;
 }) {
+  const [lifeEvents, setLifeEvents] = useState<CharacterLifeEvent[] | null>(
+    null,
+  );
+  const [historyError, setHistoryError] = useState(false);
+  const repository = useRef(createConfiguredRepository());
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const currentCharacter = await ensureDailyCharacterStory(
+          repository.current,
+          character.profile.id,
+        );
+
+        if (active) setLifeEvents(currentCharacter.lifeEvents);
+      } catch (error) {
+        console.error("Unable to load daily character stories", error);
+        if (active) setHistoryError(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [character]);
+
   return (
     <article className="mx-auto w-full max-w-3xl p-5 sm:p-8">
       <header>
@@ -46,7 +78,17 @@ export function CharacterIntroduction({
         </div>
       </section>
 
-      <LifeEventsHistory events={character.lifeEvents} />
+      {lifeEvents ? (
+        <LifeEventsHistory events={lifeEvents} />
+      ) : historyError ? (
+        <p role="alert" className="mt-8 text-sm text-red-700">
+          Не удалось загрузить и сохранить историю Иры.
+        </p>
+      ) : (
+        <p role="status" className="mt-8 text-sm text-stone-500">
+          Загружаем историю Иры…
+        </p>
+      )}
 
       <section className="mt-8" aria-labelledby="interests-title">
         <h2 id="interests-title" className="text-sm font-bold text-ink">
