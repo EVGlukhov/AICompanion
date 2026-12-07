@@ -6,6 +6,8 @@ export type {
   ChatSession,
 } from "./chat";
 
+export type { NewsItem, NewsScope, NewsSource } from "./news";
+
 export type {
   AdaptationRow,
   ChatMessageRow,
