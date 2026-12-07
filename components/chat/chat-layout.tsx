@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ChatMessage, ChatSession } from "@/types";
 import { createBrowserLocalChatRepository } from "@/lib/persistence/local-chat";
+import { createDemoReply } from "@/lib/ai/demo-responder";
+import { seedCharacter } from "@/lib/character/seed-character";
 
 const seedMessages: ChatMessage[] = [
   {
@@ -85,8 +87,19 @@ export function ChatLayout() {
         const sentMessages = current.map((item) =>
           item.id === message.id ? { ...item, status: "sent" as const } : item,
         );
-        persist(sentMessages);
-        return sentMessages;
+        const reply: ChatMessage = {
+          id:
+            typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : `reply-${Date.now()}`,
+          role: "assistant",
+          content: createDemoReply(content, seedCharacter),
+          createdAt: new Date().toISOString(),
+          status: "sent",
+        };
+        const nextMessages = [...sentMessages, reply];
+        persist(nextMessages);
+        return nextMessages;
       });
       setIsTyping(false);
     }, 700);
