@@ -1,57 +1,57 @@
-# AI Companion: Nearby
+# AI Companion
 
-AI Companion: Nearby is an adaptive desktop and mobile companion application. It combines character state, chat memory, local news, and an optional YandexGPT integration with a safe demo fallback.
+AI Companion: Nearby — адаптивное приложение-компаньон для компьютеров и мобильных устройств. Оно объединяет состояние персонажа, память чата, местные новости и необязательную интеграцию с YandexGPT с безопасным демо-режимом на случай сбоя.
 
-## Stack
+## Технологии
 
 - Next.js App Router
-- React and TypeScript
-- Supabase with local persistence fallback
-- YandexGPT with demo responder fallback
-- Docker Compose for local development
-- GitHub Pages for static deployment
-- ESLint and Prettier
+- React и TypeScript
+- Supabase с локальным резервным хранением
+- YandexGPT с резервным демо-ответчиком
+- Docker Compose для локальной разработки
+- GitHub Pages для статического размещения
+- ESLint и Prettier
 
-## Project structure
+## Структура проекта
 
-- `app`: Next.js routes and layouts
-- `components`: UI, layout, chat, character, and news components
-- `lib`: AI, persistence, and adaptation integrations
-- `types`: framework-independent domain contracts
-- `tests`: unit and integration tests
-- `.github/extensions`: Copilot Canvas design preview
+- `app`: маршруты и макеты Next.js
+- `components`: компоненты интерфейса, макета, чата, персонажа и новостей
+- `lib`: интеграции ИИ, хранения данных и адаптации
+- `types`: контракты предметной области, независимые от фреймворка
+- `tests`: модульные и интеграционные тесты
+- `.github/extensions`: демонстрационный дизайн Copilot Canvas
 
-See [Architecture](ARCHITECTURE.md) for layers and data-flow boundaries.
+Описание слоёв и границ потоков данных см. в документе [Архитектура](ARCHITECTURE.md).
 
-## Local development
+## Локальная разработка
 
-Install dependencies:
+Установите зависимости:
 
 ```bash
 npm install
 ```
 
-Start the Next.js development server:
+Запустите сервер разработки Next.js:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Откройте `http://localhost:3000`.
 
-With Docker Compose:
+Запуск через Docker Compose:
 
 ```bash
 npm run docker:up
 ```
 
-Stop the containers:
+Остановка контейнеров:
 
 ```bash
 npm run docker:down
 ```
 
-## Quality checks
+## Проверки качества
 
 ```bash
 npm run check
@@ -59,57 +59,69 @@ npm run build
 npm run test
 ```
 
-- `check`: format, lint, and TypeScript validation
-- `build`: production Next.js build
-- `test`: Node test runner entry point
+- `check`: форматирование, линтер и проверка типов TypeScript
+- `build`: production-сборка Next.js
+- `test`: запуск тестов Vitest
 
 ## GitHub Pages
 
-The project includes a GitHub Actions workflow for static deployment:
+В проекте настроен GitHub Actions для статического размещения:
 
 ```bash
 npm run build:pages
 ```
 
-The generated `out` directory is published to GitHub Pages. Deployment runs automatically from `main` through `.github/workflows/deploy-pages.yml`.
+Содержимое каталога `out` публикуется на GitHub Pages. Публикация из ветки `main` запускается автоматически сценарием `.github/workflows/deploy-pages.yml`.
 
-## Credential security
+## Безопасность учётных данных
 
-YandexGPT credentials are read only on the server from `YANDEX_API_KEY` and `YANDEX_FOLDER_ID`. These values must never be added to `NEXT_PUBLIC_*` variables or imported into client components.
+Учётные данные YandexGPT считываются только на сервере из переменных `YANDEX_API_KEY` и `YANDEX_FOLDER_ID`. Их нельзя добавлять в переменные `NEXT_PUBLIC_*` или импортировать в клиентские компоненты.
 
-Supabase public configuration is limited to the URL and anonymous key. This app uses anonymous Supabase Auth; never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
+Публичная конфигурация Supabase ограничена URL и анонимным ключом. Приложение использует анонимную аутентификацию Supabase; никогда не раскрывайте `SUPABASE_SERVICE_ROLE_KEY` в браузерном коде.
 
-To enable Supabase persistence:
+Чтобы включить хранение данных в Supabase:
 
-1. Set `NEXT_PUBLIC_PERSISTENCE_PROVIDER="supabase"` and provide the Supabase URL and anonymous key in `.env.local`.
-2. Enable anonymous sign-ins in the Supabase project's Auth settings.
-3. Apply `supabase/migrations/202612070001_initial_schema.sql`, `supabase/migrations/202612080001_anonymous_chat_persistence.sql`, `supabase/migrations/202612080002_authenticated_table_grants.sql`, and `supabase/migrations/202612080003_daily_character_stories.sql` in the Supabase SQL Editor.
+1. Установите `NEXT_PUBLIC_PERSISTENCE_PROVIDER="supabase"` и укажите URL Supabase и анонимный ключ в `.env.local`.
+2. Включите анонимный вход в настройках Auth проекта Supabase.
+3. Примените в SQL Editor Supabase миграции `supabase/migrations/202612070001_initial_schema.sql`, `supabase/migrations/202612080001_anonymous_chat_persistence.sql`, `supabase/migrations/202612080002_authenticated_table_grants.sql` и `supabase/migrations/202612080003_daily_character_stories.sql`.
 
-Each browser gets its own anonymous user and can only access rows belonging to that user. Anonymous users cannot recover their data or sync it across devices.
+Каждому браузеру назначается отдельный анонимный пользователь, который может получать доступ только к принадлежащим ему строкам. Анонимные пользователи не могут восстановить свои данные или синхронизировать их между устройствами.
 
-## Demo mode and limitations
+## Демо-режим и ограничения
 
-Demo mode works without YandexGPT credentials or Supabase configuration. Chat replies use a local responder, and character/chat data persist in browser local storage.
+Демо-режим работает без учётных данных YandexGPT и конфигурации Supabase. Ответы чата формирует локальный ответчик, а данные персонажа и чата сохраняются в локальном хранилище браузера.
 
-## Character mood
+## Настроение персонажа
 
-Ira's mood changes slightly for a limited set of explicit first-person phrases about the user's wellbeing, and after a new fictional daily story. Ambiguous messages and statements about someone else do not change it. The status card and life history show the cause; the saved mood is also passed to chat responses to gently affect their tone and pace. Mood changes are bounded and do not alter Ira's stable personality.
+Настроение Иры немного меняется в ответ на ограниченный набор явных фраз от первого лица о самочувствии пользователя, а также после новой вымышленной ежедневной истории. Неоднозначные сообщения и высказывания о чувствах другого человека его не меняют. Карточка состояния и история жизни показывают причину изменения; сохранённое настроение также передаётся при формировании ответов, чтобы слегка влиять на их тон и темп. Изменения настроения ограничены и не меняют устойчивые черты Иры.
 
-Limitations:
+## Статус функций
 
-- YandexGPT requires a valid API key, folder ID, network access, billing, and service-account model access.
-- YandexGPT `/api/chat` requires a server runtime; GitHub Pages serves static assets only.
-- Supabase persistence requires anonymous sign-ins to be enabled and both SQL migrations to be applied.
-- Seed news contains demonstration sources and should be replaced by a real feed.
-- The current UI is a functional prototype, not a production moderation or account-management system.
+| Возможность                                          | Статус     | Что сделано / чего не хватает                                                                                                                                                                    |
+| ---------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Биография, привычки, интересы и отношения с друзьями | Частично   | Есть биография, черты и интересы Иры, а также связь с пользователем. Привычки и персонажи-друзья пока не описаны.                                                                                |
+| Переписка с характером и эмпатией                    | Частично   | Для модели заданы правила честных и бережных ответов. Демо-режим отвечает ограниченным набором шаблонов.                                                                                         |
+| Настроение от разговоров и событий                   | Частично   | Базово меняется от некоторых явных фраз пользователя и новой ежедневной истории; состояние влияет на тон ответа. Другие события и формулировки пока не учитываются.                              |
+| История общения и важные сведения                    | Частично   | Переписка и состояние персонажа сохраняются локально или в Supabase. Автоматическое извлечение новых воспоминаний из разговора и память о друзьях не подключены.                                 |
+| Истории Иры между разговорами                        | Частично   | При открытии чата или раздела «Жизнь» появляется не более одной заранее подготовленной вымышленной истории в день. Динамического развития и проверки противоречий нет.                           |
+| Реальные новости города или страны Иры               | Не сделано | Используются демонстрационные новости; реальная лента и проверка источников не подключены.                                                                                                       |
+| Адаптация по разговорам и обратной связи             | Частично   | Пользователь может вручную настроить теплоту ответов и влияние памяти/новостей; настройки сохраняются и влияют на ответы. Автоматическое обучение по разговорам и обратной связи не реализовано. |
 
-## Screenshots
+Ограничения:
 
-- [Desktop chat](docs/screenshots/chat-desktop.png)
-- [Mobile news](docs/screenshots/news-mobile.png)
+- Для YandexGPT нужны действительный API-ключ, ID каталога, доступ к сети, подключённая оплата и доступ сервисного аккаунта к модели.
+- Для `/api/chat` с YandexGPT требуется серверная среда; GitHub Pages размещает только статические файлы.
+- Для хранения данных в Supabase нужно включить анонимный вход и применить перечисленные выше миграции.
+- В демонстрационной ленте новостей используются тестовые источники; их нужно заменить реальной лентой.
+- Текущий интерфейс — рабочий прототип, а не готовая к эксплуатации система модерации или управления учётными записями.
 
-Architecture details are in [ARCHITECTURE.md](ARCHITECTURE.md). Development decisions are recorded in [AI_USAGE.md](AI_USAGE.md).
+## Скриншоты
 
-## Development status
+- [Чат на компьютере](docs/screenshots/chat-desktop.png)
+- [Новости на мобильном устройстве](docs/screenshots/news-mobile.png)
 
-The implementation roadmap is maintained in `TODO.md`. External services currently use demo/local fallbacks until their integrations are implemented.
+Подробнее об архитектуре см. [документ «Архитектура»](ARCHITECTURE.md). Решения по разработке записаны в [AI_USAGE.md](AI_USAGE.md).
+
+## Состояние разработки
+
+План реализации ведётся в `TODO.md`. Для отдельных интеграций предусмотрены демо- и локальные режимы; реальные новости пока не подключены.
