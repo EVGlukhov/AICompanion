@@ -1,9 +1,9 @@
 import type { CharacterModel } from "@/types";
-import { createBrowserLocalRepository } from "@/lib/persistence/local-repository";
+import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
 import { seedCharacter } from "./seed-character";
 
 export async function loadPersistedCharacter(): Promise<CharacterModel> {
-  const repository = createBrowserLocalRepository();
+  const repository = createConfiguredRepository();
   const character = await repository.loadCharacter(seedCharacter.profile.id);
   return character ?? seedCharacter;
 }
@@ -11,9 +11,9 @@ export async function loadPersistedCharacter(): Promise<CharacterModel> {
 export async function savePersistedCharacter(
   character: CharacterModel,
 ): Promise<CharacterModel> {
-  return createBrowserLocalRepository().saveCharacter(character);
+  return createConfiguredRepository().saveCharacter(character);
 }
 
 export async function resetPersistedData(): Promise<void> {
-  await createBrowserLocalRepository().resetAll(seedCharacter.profile.id);
+  await createConfiguredRepository().resetAll(seedCharacter.profile.id);
 }

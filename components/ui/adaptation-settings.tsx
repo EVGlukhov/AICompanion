@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { resetPersistedData } from "@/lib/character/persistence";
 import {
   resetAdaptationWeights,
   type AdaptationWeights,
@@ -11,6 +12,15 @@ export function AdaptationSettings() {
 
   function updateWeight(key: keyof AdaptationWeights, value: number) {
     setWeights((current) => ({ ...current, [key]: value }));
+  }
+
+  async function resetAllData() {
+    if (!window.confirm("Удалить все данные собеседника и начать заново?")) {
+      return;
+    }
+
+    await resetPersistedData();
+    setWeights(resetAdaptationWeights());
   }
 
   return (
@@ -86,13 +96,22 @@ export function AdaptationSettings() {
         </label>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setWeights(resetAdaptationWeights())}
-        className="mt-4 rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold text-ink"
-      >
-        Сбросить к исходным параметрам
-      </button>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setWeights(resetAdaptationWeights())}
+          className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold text-ink"
+        >
+          Сбросить параметры
+        </button>
+        <button
+          type="button"
+          onClick={() => void resetAllData()}
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700"
+        >
+          Сбросить все данные
+        </button>
+      </div>
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import clsx from "clsx";
 import type { ChatMessage, ChatSession } from "@/types";
-import { createBrowserLocalRepository } from "@/lib/persistence/local-repository";
+import { createConfiguredRepository } from "@/lib/persistence/configured-repository";
 import { createDemoReply } from "@/lib/ai/demo-responder";
 import { seedCharacter } from "@/lib/character/seed-character";
 
@@ -39,7 +39,7 @@ export function ChatLayout() {
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const repository = useRef(createBrowserLocalRepository());
+  const repository = useRef(createConfiguredRepository());
 
   useEffect(() => {
     void repository.current.loadChat("main").then((session) => {
