@@ -21,6 +21,8 @@ AI Companion: Nearby is an adaptive desktop and mobile companion application. It
 - `tests`: unit and integration tests
 - `.github/extensions`: Copilot Canvas design preview
 
+See [Architecture](ARCHITECTURE.md) for layers and data-flow boundaries.
+
 ## Local development
 
 Install dependencies:

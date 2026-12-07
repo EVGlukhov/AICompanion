@@ -16,7 +16,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Create a basic `README.md` with the project purpose, stack, and setup instructions.
 - [x] Create the initial project health-check screen.
 - [x] Add `.env.example` for all external services.
-- [ ] Create the first application architecture blueprint and data-flow overview.
+- [x] Create the first application architecture blueprint and data-flow overview.
 
 ## 2. Design and Shared Layout
 
