@@ -1,6 +1,10 @@
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
 import { ApplicationShell } from "@/components/layout/application-shell";
+import {
+  calculateCharacterMood,
+  getCharacterMoodLabel,
+} from "@/lib/character/mood";
 import { seedCharacter } from "@/lib/character/seed-character";
 import { StatusCard } from "@/components/ui/status-card";
 
@@ -34,16 +38,31 @@ export default function HomePage() {
     <ApplicationShell
       sidebar={
         <div className="flex h-full flex-col p-4">
-          <div className="pb-4 font-semibold">ИИ Друг</div>
+          <div className="pb-4 font-semibold">Живой собеседник</div>
           <AppNavigation />
         </div>
       }
       rightRail={
         <CharacterStatus
           name={seedCharacter.profile.name}
-          mood="Спокойное"
-          activity={seedCharacter.state.activity}
-          moodLevel={seedCharacter.state.moodLevel}
+          mood={getCharacterMoodLabel(
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).mood,
+          )}
+          activity={
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).activity
+          }
+          moodLevel={
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).moodLevel
+          }
         />
       }
       mobileNavigation={<AppNavigation variant="mobile" />}
@@ -61,7 +80,7 @@ export default function HomePage() {
               id="health-title"
               className="font-serif text-3xl font-semibold text-stone-900 sm:text-[42px]"
             >
-              ИИ Друг
+              Живой собеседник
             </h1>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-900">

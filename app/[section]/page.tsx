@@ -1,6 +1,10 @@
 import { CharacterIntroduction } from "@/components/character/character-introduction";
 import { CharacterStatus } from "@/components/character/character-status";
 import { AppNavigation } from "@/components/layout/app-navigation";
+import {
+  calculateCharacterMood,
+  getCharacterMoodLabel,
+} from "@/lib/character/mood";
 import { seedCharacter } from "@/lib/character/seed-character";
 import { ApplicationShell } from "@/components/layout/application-shell";
 
@@ -30,16 +34,31 @@ export default async function SectionPage({
     <ApplicationShell
       sidebar={
         <div className="flex h-full flex-col p-4">
-          <div className="pb-4 font-semibold">ИИ Друг</div>
+          <div className="pb-4 font-semibold">Живой собеседник</div>
           <AppNavigation />
         </div>
       }
       rightRail={
         <CharacterStatus
           name={seedCharacter.profile.name}
-          mood="Спокойное"
-          activity={seedCharacter.state.activity}
-          moodLevel={seedCharacter.state.moodLevel}
+          mood={getCharacterMoodLabel(
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).mood,
+          )}
+          activity={
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).activity
+          }
+          moodLevel={
+            calculateCharacterMood(
+              seedCharacter.profile,
+              seedCharacter.lifeEvents,
+            ).moodLevel
+          }
         />
       }
       mobileNavigation={<AppNavigation variant="mobile" />}

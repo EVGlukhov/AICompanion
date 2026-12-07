@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ИИ Друг",
-  description: "Адаптивный ИИ-компаньон для общения и личной истории.",
+  title: "Живой собеседник",
+  description: "Адаптивный собеседник для общения и личной истории.",
 };
 
 export default function RootLayout({
