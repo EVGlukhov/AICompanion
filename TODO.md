@@ -43,7 +43,7 @@ Stack: Next.js, TypeScript, Supabase with a local fallback, GigaChat with a demo
 - [x] Build an adaptive chat layout with auto-scroll and message grouping.
 - [x] Implement message sending and a typing indicator.
 - [x] Implement a local demo responder without external APIs.
-- [ ] Add types and rules for extracting long-term memory from user messages.
+- [x] Add types and rules for extracting long-term memory from user messages.
 - [ ] Implement display and management of saved memories.
 - [ ] Account for mood and memory in demo-responder replies.
 - [ ] Add send-error handling and a response retry action.
